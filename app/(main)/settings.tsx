@@ -3,7 +3,7 @@
  * Calls action layer, never services directly.
  */
 import { useState, useEffect, useCallback } from "react";
-import { View, Text, StyleSheet, ScrollView, Alert } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Alert, Linking } from "react-native";
 import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
 import Screen from "../../src/ui/components/Screen";
@@ -153,8 +153,29 @@ export default function SettingsScreen() {
           <SettingsRow
             label="Restore purchases"
             onPress={() => {
-              // TODO: Wire to RevenueCat restore
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              // TODO: Wire to RevenueCat restore when I2.x is implemented
+              Alert.alert(
+                "Restore Purchases",
+                "Purchase restoration will be available in a future update.",
+              );
+            }}
+          />
+        </SettingsSection>
+
+        {/* Legal */}
+        <SettingsSection title="Legal">
+          <SettingsRow
+            label="Privacy Policy"
+            onPress={() => {
+              Linking.openURL("https://unplugged.app/privacy");
+            }}
+          />
+          <View style={styles.separator} />
+          <SettingsRow
+            label="Terms of Service"
+            onPress={() => {
+              Linking.openURL("https://unplugged.app/terms");
             }}
           />
         </SettingsSection>
