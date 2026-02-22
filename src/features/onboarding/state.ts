@@ -1,0 +1,106 @@
+/**
+ * Onboarding state — persistence layer.
+ * Uses typed storage wrapper. Supports resume after interrupt.
+ */
+import type { OnboardingProgress, OnboardingStep } from "../../types";
+import { getItem, setItem, removeItem } from "../../core/storage/storage";
+import { STORAGE_KEYS } from "../../core/storage/keys";
+
+const DEFAULT_PROGRESS: OnboardingProgress = {
+  currentStep: "welcome",
+  completed: false,
+  whySet: false,
+  firstPledgeTaken: false,
+  reminderTimeSet: false,
+};
+
+/** Load current onboarding progress from storage. Returns default if none. */
+export async function getOnboardingProgress(): Promise<OnboardingProgress> {
+  return getItem<OnboardingProgress>(
+    STORAGE_KEYS.ONBOARDING_STATE,
+    DEFAULT_PROGRESS,
+  );
+}
+
+/** Save full onboarding progress to storage. */
+export async function saveOnboardingProgress(
+  progress: OnboardingProgress,
+): Promise<void> {
+  await setItem(STORAGE_KEYS.ONBOARDING_STATE, progress);
+}
+
+/** Merge a partial update into current onboarding state. */
+export async function savePartialOnboardingState(
+  patch: Partial<OnboardingProgress>,
+): Promise<void> {
+  const current = await getOnboardingProgress();
+  await saveOnboardingProgress({ ...current, ...patch });
+}
+
+/**
+ * Advance to the specified step and auto-set completion flags
+ * for steps that were passed.
+ */
+export async function advanceOnboardingStep(
+  step: OnboardingStep,
+): Promise<OnboardingProgress> {
+  const current = await getOnboardingProgress();
+
+  const updates: Partial<OnboardingProgress> = {
+    currentStep: step,
+  };
+
+  // Mark flags for steps being left behind
+  if (isStepPast("why", current.currentStep, step)) {
+    updates.whySet = true;
+  }
+  if (isStepPast("first_pledge", current.currentStep, step)) {
+    updates.firstPledgeTaken = true;
+  }
+  if (isStepPast("reminder_time", current.currentStep, step)) {
+    updates.reminderTimeSet = true;
+  }
+  if (step === "complete") {
+    updates.completed = true;
+  }
+
+  const next: OnboardingProgress = { ...current, ...updates };
+  await saveOnboardingProgress(next);
+  return next;
+}
+
+/** Reset onboarding to initial state (debug-safe). */
+export async function resetOnboardingState(): Promise<void> {
+  await removeItem(STORAGE_KEYS.ONBOARDING_STATE);
+}
+
+// --- Internal helpers ---
+
+const STEP_ORDER: readonly OnboardingStep[] = [
+  "welcome",
+  "why",
+  "name",
+  "first_pledge",
+  "reminder_time",
+  "complete",
+];
+
+function stepIndex(step: OnboardingStep): number {
+  return STEP_ORDER.indexOf(step);
+}
+
+/**
+ * Check whether a given step has been passed (was the previous step
+ * or earlier, and we're now past it).
+ */
+function isStepPast(
+  targetStep: OnboardingStep,
+  previousCurrent: OnboardingStep,
+  newCurrent: OnboardingStep,
+): boolean {
+  const targetIdx = stepIndex(targetStep);
+  const prevIdx = stepIndex(previousCurrent);
+  const newIdx = stepIndex(newCurrent);
+  // The step is "past" if we were at or before it and now we're after it
+  return prevIdx <= targetIdx && newIdx > targetIdx;
+}
