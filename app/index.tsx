@@ -1,23 +1,45 @@
-import { View, Text, StyleSheet } from "react-native";
+/**
+ * App entry — routes to onboarding or main based on state.
+ */
+import { useEffect, useState } from "react";
+import { View, ActivityIndicator, StyleSheet } from "react-native";
+import { useRouter } from "expo-router";
+import { getOnboardingProgress } from "../src/features/onboarding/state";
+import { isOnboardingComplete } from "../src/features/onboarding/selectors";
+import { colors } from "../src/core/constants/colors";
 
 export default function IndexScreen() {
-  return (
-    <View style={styles.container}>
-      <Text style={styles.text}>Unplugged</Text>
-    </View>
-  );
+  const router = useRouter();
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    (async () => {
+      const progress = await getOnboardingProgress();
+      if (isOnboardingComplete(progress)) {
+        router.replace("/(main)/home");
+      } else {
+        router.replace("/(onboarding)/welcome");
+      }
+      setLoading(false);
+    })();
+  }, [router]);
+
+  if (loading) {
+    return (
+      <View style={styles.container}>
+        <ActivityIndicator color={colors.accent} size="large" />
+      </View>
+    );
+  }
+
+  return null;
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0f0f0f",
+    backgroundColor: colors.background,
     alignItems: "center",
     justifyContent: "center",
-  },
-  text: {
-    color: "#f5f2ed",
-    fontSize: 24,
-    fontWeight: "600",
   },
 });
