@@ -1,84 +1,97 @@
 # Unplugged — Event Taxonomy
 
-> All event names must be defined in `src/core/analytics/events.ts`.
-> No ad hoc event strings in feature code.
+> Single source of truth: `src/core/analytics/events.ts`
+> All event names must be defined there. No ad hoc strings in feature code.
 
 ## Naming Convention
 
 - Snake_case: `category_action` or `category_action_detail`
 - All events are string literal types (no dynamic construction)
 
-## Event Categories
+## App Lifecycle
 
-### Onboarding
-- `onboarding_started`
-- `onboarding_step_viewed` — properties: `{ step: string }`
-- `onboarding_completed`
-- `notification_permission_prompted`
-- `notification_permission_result` — properties: `{ granted: boolean }`
+| Event | Trigger | Payload Keys | Purpose |
+|-------|---------|-------------|---------|
+| `app_opened` | App launch / foreground | — | Session tracking, retention |
 
-### Core Loop (Pledge + Check-in)
-- `pledge_taken` — properties: `{ pledgeText: string, localDate: string }`
-- `checkin_opened`
-- `checkin_completed_yes` — properties: `{ localDate: string, streakAfter: number }`
-- `checkin_completed_no` — properties: `{ localDate: string, triggerCategory?: string }`
-- `checkin_missed` — properties: `{ localDate: string }`
-- `streak_milestone_reached` — properties: `{ milestone: number, streakCount: number }`
-- `streak_updated` — properties: `{ streakCount: number, bestStreak: number }`
+## Onboarding
 
-### Vision/Why
-- `vision_created` — properties: `{ source: string }`
-- `vision_edited`
-- `vision_card_viewed`
+| Event | Trigger | Payload Keys | Purpose |
+|-------|---------|-------------|---------|
+| `onboarding_step_viewed` | Each onboarding screen shown | `step` | Funnel analysis |
+| `onboarding_completed` | Final onboarding step done | — | Activation metric |
 
-### Focus Blocks
-- `focus_block_started` — properties: `{ presetMinutes: number, modeId: string }`
-- `focus_block_completed` — properties: `{ actualMinutes: number, interruptions: number }`
-- `focus_block_interrupted`
-- `focus_block_abandoned`
+## Why / Vision
 
-### Premium / Monetization
-- `paywall_shown` — properties: `{ trigger: string }`
-- `paywall_closed` — properties: `{ trigger: string }`
-- `trial_started`
-- `purchase_completed` — properties: `{ plan: string }`
-- `purchase_failed`
-- `purchase_restored`
-- `premium_feature_tapped` — properties: `{ feature: string }`
-- `premium_status_refreshed` — properties: `{ status: string }`
+| Event | Trigger | Payload Keys | Purpose |
+|-------|---------|-------------|---------|
+| `why_created` | User sets initial why | `characterCount` | Activation |
+| `why_updated` | User edits why | `characterCount` | Engagement |
 
-### Widgets
-- `widget_teaser_seen`
-- `widget_enabled`
-- `widget_payload_updated`
-- `widget_opened` — properties: `{ family: string }`
-- `widget_unlock_viewed`
+## Core Loop
 
-### Progressive Setup
-- `setup_suggestion_shown` — properties: `{ promptId: string, step: number }`
-- `setup_suggestion_accepted` — properties: `{ promptId: string }`
-- `setup_suggestion_dismissed` — properties: `{ promptId: string }`
-- `setup_suggestion_snoozed` — properties: `{ promptId: string }`
+| Event | Trigger | Payload Keys | Purpose |
+|-------|---------|-------------|---------|
+| `pledge_taken` | Morning pledge confirmed | `localDate` | Daily activation |
+| `evening_checkin_submitted` | Evening check-in answer | `answer`, `streakCount` | Promise completion rate |
+| `streak_updated` | Streak count changes | `newCount`, `previousCount` | Retention health |
+| `retro_checkin_prompt_shown` | Retro check-in banner shown | `targetDate` | Engagement recovery |
 
-### Settings
-- `settings_viewed`
-- `settings_updated` — properties: `{ field: string }`
-- `analytics_opt_in_changed` — properties: `{ optedIn: boolean }`
-- `local_data_deleted`
-- `feedback_submitted`
-- `legal_link_opened` — properties: `{ link: string }`
+## Milestones
 
-### Notifications
-- `notification_opened` — properties: `{ type: string }`
-- `reminders_scheduled`
-- `reminders_rescheduled`
-- `reminders_disabled`
+| Event | Trigger | Payload Keys | Purpose |
+|-------|---------|-------------|---------|
+| `milestones_viewed` | Milestones screen opened | — | Feature usage |
+| `milestone_share_initiated` | Share card action started | `milestoneDay` | Virality |
 
-### Home
-- `home_viewed`
-- `retro_checkin_prompt_shown`
-- `retro_checkin_opened`
+## Progressive Setup
 
-### App Lifecycle
-- `app_opened`
-- `app_storage_migrated` — properties: `{ fromVersion: number, toVersion: number }`
+| Event | Trigger | Payload Keys | Purpose |
+|-------|---------|-------------|---------|
+| `progressive_prompt_shown` | Setup prompt displayed | `promptId` | Feature discovery |
+| `progressive_prompt_accepted` | User taps CTA | `promptId` | Adoption |
+| `progressive_prompt_snoozed` | User snoozes prompt | `promptId` | User sentiment |
+| `progressive_prompt_dismissed` | User dismisses prompt | `promptId` | User sentiment |
+
+## Focus Blocks
+
+| Event | Trigger | Payload Keys | Purpose |
+|-------|---------|-------------|---------|
+| `focus_block_started` | Session begins | `presetId`, `targetMinutes` | Feature usage |
+| `focus_block_completed` | Session completed naturally | `presetId`, `targetMinutes`, `actualMinutes`, `interruptions` | Effectiveness |
+| `focus_block_interrupted` | User taps "I got distracted" | `presetId`, `interruptionNumber` | Pattern tracking |
+| `focus_block_abandoned` | User ends session early | `presetId`, `elapsedMinutes` | Drop-off analysis |
+
+## Premium / Paywall
+
+| Event | Trigger | Payload Keys | Purpose |
+|-------|---------|-------------|---------|
+| `paywall_shown` | Paywall screen displayed | `trigger` | Conversion funnel |
+| `paywall_closed` | User closes paywall | `action` | Conversion analysis |
+| `trial_started` | Free trial activated | — | Monetization |
+| `purchase_completed` | Subscription purchased | `plan` | Revenue |
+| `purchase_failed` | Purchase error | `errorCode` | Debugging |
+| `purchase_restored` | Purchase restored | — | Support metric |
+| `premium_feature_tapped` | Locked feature tapped | `feature` | Demand signal |
+
+## Widgets
+
+| Event | Trigger | Payload Keys | Purpose |
+|-------|---------|-------------|---------|
+| `widget_opened` | Widget tap opens app | — | Widget engagement |
+| `widget_unlock_viewed` | Widget upgrade prompt seen | — | Conversion |
+| `widget_payload_updated` | Widget data refreshed | — | Data freshness |
+
+## Settings
+
+| Event | Trigger | Payload Keys | Purpose |
+|-------|---------|-------------|---------|
+| `settings_viewed` | Settings screen opened | — | Feature usage |
+| `settings_updated` | A setting changed | `setting`, `value` | Preferences |
+| `analytics_opt_in_changed` | Analytics toggle changed | `enabled` | Compliance |
+
+## Feedback
+
+| Event | Trigger | Payload Keys | Purpose |
+|-------|---------|-------------|---------|
+| `feedback_submitted` | Feedback form submitted | `category` | Product insight |
