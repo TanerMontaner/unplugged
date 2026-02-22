@@ -5,6 +5,8 @@ module.exports = {
   roots: ["<rootDir>/tests"],
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/src/$1",
+    "^expo-sharing$": "<rootDir>/tests/__mocks__/expo-sharing.ts",
+    "^expo-haptics$": "<rootDir>/tests/__mocks__/expo-haptics.ts",
   },
   testMatch: ["**/*.test.ts"],
 };

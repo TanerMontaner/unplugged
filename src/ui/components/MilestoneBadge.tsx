@@ -14,6 +14,7 @@ type MilestoneBadgeProps = {
   streakThreshold: number;
   status: MilestoneBadgeStatus;
   onPress?: () => void;
+  onShare?: () => void;
 };
 
 export default function MilestoneBadge({
@@ -22,6 +23,7 @@ export default function MilestoneBadge({
   streakThreshold,
   status,
   onPress,
+  onShare,
 }: MilestoneBadgeProps) {
   const isLocked = status === "locked" || status === "locked_premium";
 
@@ -74,7 +76,21 @@ export default function MilestoneBadge({
         </Text>
       </View>
 
-      {status === "unlocked" && (
+      {status === "unlocked" && onShare && (
+        <Pressable
+          onPress={(e) => {
+            e.stopPropagation();
+            onShare();
+          }}
+          style={styles.shareButton}
+          accessibilityRole="button"
+          accessibilityLabel={`Share ${label} milestone`}
+          hitSlop={8}
+        >
+          <Text style={styles.shareText}>Share</Text>
+        </Pressable>
+      )}
+      {status === "unlocked" && !onShare && (
         <Text style={styles.checkmark} accessibilityLabel="Unlocked">
           {"\u2713"}
         </Text>
@@ -155,6 +171,17 @@ const styles = StyleSheet.create({
   },
   textLocked: {
     color: colors.muted,
+  },
+  shareButton: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: 8,
+    backgroundColor: "rgba(232, 168, 56, 0.12)",
+  },
+  shareText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: colors.amber,
   },
   checkmark: {
     fontSize: 18,

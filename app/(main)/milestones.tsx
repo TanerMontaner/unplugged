@@ -13,6 +13,8 @@ import { createInitialStreak } from "../../src/features/pledge/streakMachine";
 import { MILESTONES } from "../../src/features/milestones/milestones";
 import { getNextMilestone } from "../../src/features/milestones/badgeUnlocks";
 import { deriveMilestoneStatus } from "../../src/features/milestones/milestoneStatus";
+import { buildMilestoneSharePayload } from "../../src/features/milestones/shareCard";
+import { canShareMilestone, shareMilestoneCard } from "../../src/core/sharing/share";
 import type { MilestoneBadgeStatus } from "../../src/features/milestones/milestoneStatus";
 import type { MilestoneDefinition } from "../../src/features/milestones/contracts";
 import type { StreakState } from "../../src/types";
@@ -66,6 +68,12 @@ export default function MilestonesScreen() {
     // Analytics: premium_feature_tapped
   };
 
+  const handleShare = async (milestone: MilestoneDefinition) => {
+    // Analytics: milestone_share_initiated
+    const payload = buildMilestoneSharePayload(milestone);
+    await shareMilestoneCard(payload);
+  };
+
   return (
     <Screen>
       <ScrollView
@@ -104,6 +112,11 @@ export default function MilestonesScreen() {
               streakThreshold={milestone.streakThreshold}
               status={status}
               onPress={status === "locked_premium" ? handlePremiumTap : undefined}
+              onShare={
+                canShareMilestone(status)
+                  ? () => handleShare(milestone)
+                  : undefined
+              }
             />
           ))}
         </View>
