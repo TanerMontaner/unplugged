@@ -2,7 +2,7 @@
  * Focus Blocks feature contracts.
  * Function signatures only — no implementation.
  */
-import type { FocusSession, FocusSessionStatus, FocusTargetKind } from "../../types";
+import type { FocusSession, FocusTargetKind } from "../../types";
 
 export type FocusPreset = {
   id: string;

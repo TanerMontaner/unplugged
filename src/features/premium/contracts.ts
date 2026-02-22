@@ -2,7 +2,6 @@
  * Premium feature contracts.
  * Function signatures only — no implementation.
  */
-import type { PremiumEntitlementSnapshot, PremiumFeature, PremiumStatus } from "../../types";
 
 /** Paywall trigger reasons. */
 export type PaywallTrigger =
