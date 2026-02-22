@@ -27,6 +27,7 @@ export type MilestoneState = {
 
 /** Free-tier milestones. */
 export const FREE_MILESTONES: readonly MilestoneDefinition[] = [
+  { id: "m_3", streakThreshold: 3, label: "First Spark", description: "3 days of intention", tier: "free" },
   { id: "m_7", streakThreshold: 7, label: "One Week", description: "7 days of presence", tier: "free" },
   { id: "m_14", streakThreshold: 14, label: "Two Weeks", description: "Building momentum", tier: "free" },
   { id: "m_30", streakThreshold: 30, label: "One Month", description: "A real habit", tier: "free" },
