@@ -45,5 +45,21 @@ export type SetupEngineInput = {
   hasReminders: boolean;
   hasWidget: boolean;
   hasFocusBlock: boolean;
+  hasWhySet: boolean;
   todayCheckinStatus: string;
+  lastCheckinResult?: "yes" | "no";
+  focusSessionsCompleted: number;
+};
+
+/** Full context passed to the engine, including state and current time. */
+export type ProgressiveEngineContext = {
+  input: SetupEngineInput;
+  state: ProgressiveSetupState;
+  nowISO: string;
+};
+
+/** Result of evaluating the engine. */
+export type ProgressiveEngineResult = {
+  prompt: ProgressiveSetupPrompt | null;
+  reason: string;
 };
