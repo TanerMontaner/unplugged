@@ -46,10 +46,21 @@ pledged → checked_no      (submitCheckinNo)
 - **Effect:** todayStatus = "checked_no", streak resets to 0 (unless freeze token used), lastCheckinLocalDate = today
 - **Rejection:** same as Yes
 
+### advanceDay(state, context) → StreakState
+- **Purpose:** Reset todayStatus when calendar day changes
+- **Effect:** todayStatus = "unpledged", streak count preserved
+- **Note:** Call this when the app detects a new local date
+
+### applyMissedDayTransition(state, context) → { nextState, result }
+- **Purpose:** Detect and handle multi-day gaps (user didn't open app)
+- **Precondition:** gap between lastCheckinLocalDate and currentLocalDate >= 2
+- **Effect:** streakCount = 0, bestStreak preserved
+- **No-op:** If gap is 0-1 days (no miss detected)
+
 ### consumeFreezeToken(state) → { nextState, result }
-- **Precondition:** freezeTokensRemaining > 0 AND todayStatus === "checked_no"
-- **Effect:** freezeTokensRemaining--, streak preserved (not reset)
-- **Rejection:** "no_tokens" or "wrong_status"
+- **Precondition:** freezeTokensRemaining > 0
+- **Effect:** freezeTokensRemaining--, streak preserved
+- **Rejection:** "no_tokens" if no tokens available
 
 ## Result Codes
 
@@ -61,6 +72,20 @@ pledged → checked_no      (submitCheckinNo)
 | `already_checked_in` | Duplicate check-in for same day |
 | `no_tokens` | Freeze token attempted with 0 remaining |
 | `wrong_status` | Action not valid for current todayStatus |
+
+## Invalid Transitions (safe no-ops)
+
+| Attempted Action | Current Status | Result Code |
+|-----------------|---------------|-------------|
+| `takePledge` | `pledged` / `checked_*` | `already_pledged` |
+| `submitCheckin` | `unpledged` | `checkin_not_allowed` |
+| `submitCheckin` | `checked_yes` / `checked_no` | `already_checked_in` |
+| `consumeFreezeToken` | tokens = 0 | `no_tokens` |
+
+## Milestones
+
+Checked on check-in "yes": **7, 14, 30, 60, 90, 180, 365**.
+Returned in `meta.milestoneReached` when streak count exactly matches.
 
 ## Rules
 
