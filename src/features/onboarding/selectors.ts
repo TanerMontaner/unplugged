@@ -3,7 +3,7 @@
  * No storage, no side effects.
  */
 import type { OnboardingProgress, OnboardingStep } from "../../types";
-import { WHY_SHORT_MAX_LENGTH } from "../why/contracts";
+import { deriveWidgetSafeWhyShort } from "../why/whyFormatter";
 
 const STEP_ORDER: readonly OnboardingStep[] = [
   "welcome",
@@ -35,9 +35,8 @@ export function isReadyForReminderSetup(progress: OnboardingProgress): boolean {
 
 /** Truncate why to widget-safe short preview. Returns undefined if empty. */
 export function getWhyPreviewShort(why: string | undefined): string | undefined {
-  if (!why || why.length === 0) return undefined;
-  if (why.length <= WHY_SHORT_MAX_LENGTH) return why;
-  return why.slice(0, WHY_SHORT_MAX_LENGTH - 1) + "…";
+  if (!why || why.trim().length === 0) return undefined;
+  return deriveWidgetSafeWhyShort(why);
 }
 
 /** Returns the next step in the onboarding flow, or undefined if at the end. */

@@ -36,7 +36,14 @@ export default function RootLayout() {
           headerShown: false,
           contentStyle: { backgroundColor: "#0f0f0f" },
         }}
-      />
+      >
+        <Stack.Screen name="(main)" />
+        <Stack.Screen name="(onboarding)" />
+        <Stack.Screen
+          name="modal/edit-why"
+          options={{ presentation: "modal" }}
+        />
+      </Stack>
     </>
   );
 }
