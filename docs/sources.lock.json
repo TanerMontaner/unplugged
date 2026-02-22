@@ -1,0 +1,184 @@
+{
+  "sources": [
+    {
+      "key": "expo-router",
+      "packageName": "expo-router",
+      "versionSource": "package.json",
+      "expectedVersion": "~6.0.23",
+      "officialUrl": "https://docs.expo.dev/router/introduction/",
+      "localDocPath": "docs/vendor/expo-router.md",
+      "scope": "File-based routing, layouts, deep links",
+      "lastReviewedAt": "2026-02-21"
+    },
+    {
+      "key": "expo-notifications",
+      "packageName": "expo-notifications",
+      "versionSource": "package.json",
+      "expectedVersion": "~0.32.16",
+      "officialUrl": "https://docs.expo.dev/versions/latest/sdk/notifications/",
+      "localDocPath": "docs/vendor/expo-notifications.md",
+      "scope": "Local notifications, scheduling, permissions",
+      "lastReviewedAt": "2026-02-21"
+    },
+    {
+      "key": "expo-haptics",
+      "packageName": "expo-haptics",
+      "versionSource": "package.json",
+      "expectedVersion": "~15.0.8",
+      "officialUrl": "https://docs.expo.dev/versions/latest/sdk/haptics/",
+      "localDocPath": "docs/vendor/expo-haptics.md",
+      "scope": "Tactile feedback for pledge/check-in rituals",
+      "lastReviewedAt": "2026-02-21"
+    },
+    {
+      "key": "expo-localization",
+      "packageName": "expo-localization",
+      "versionSource": "package.json",
+      "expectedVersion": "~17.0.8",
+      "officialUrl": "https://docs.expo.dev/versions/latest/sdk/localization/",
+      "localDocPath": "docs/vendor/expo-localization.md",
+      "scope": "Timezone detection for local date keys",
+      "lastReviewedAt": "2026-02-21"
+    },
+    {
+      "key": "expo-sharing",
+      "packageName": "expo-sharing",
+      "versionSource": "package.json",
+      "expectedVersion": "~14.0.8",
+      "officialUrl": "https://docs.expo.dev/versions/latest/sdk/sharing/",
+      "localDocPath": "docs/vendor/expo-sharing.md",
+      "scope": "Milestone share card sharing",
+      "lastReviewedAt": "2026-02-21"
+    },
+    {
+      "key": "async-storage",
+      "packageName": "@react-native-async-storage/async-storage",
+      "versionSource": "package.json",
+      "expectedVersion": "2.2.0",
+      "officialUrl": "https://react-native-async-storage.github.io/async-storage/",
+      "localDocPath": "docs/vendor/expo-async-storage.md",
+      "scope": "Non-sensitive local key-value storage",
+      "lastReviewedAt": "2026-02-21"
+    },
+    {
+      "key": "react-native-reanimated",
+      "packageName": "react-native-reanimated",
+      "versionSource": "package.json",
+      "expectedVersion": "~4.1.1",
+      "officialUrl": "https://docs.swmansion.com/react-native-reanimated/",
+      "localDocPath": "docs/vendor/react-native-reanimated.md",
+      "scope": "Vela animations, micro-interactions",
+      "lastReviewedAt": "2026-02-21"
+    },
+    {
+      "key": "supabase-js",
+      "packageName": "@supabase/supabase-js",
+      "versionSource": "TBD",
+      "expectedVersion": "TBD",
+      "officialUrl": "https://supabase.com/docs/reference/javascript/",
+      "localDocPath": "docs/vendor/supabase-js.md",
+      "scope": "Analytics insert-only, feedback table",
+      "lastReviewedAt": "2026-02-21"
+    },
+    {
+      "key": "supabase-rls",
+      "packageName": null,
+      "versionSource": "Supabase docs",
+      "expectedVersion": null,
+      "officialUrl": "https://supabase.com/docs/guides/auth/row-level-security",
+      "localDocPath": "docs/vendor/supabase-rls.md",
+      "scope": "Row-level security policies for events/feedback tables",
+      "lastReviewedAt": "2026-02-21"
+    },
+    {
+      "key": "supabase-api-keys",
+      "packageName": null,
+      "versionSource": "Supabase docs",
+      "expectedVersion": null,
+      "officialUrl": "https://supabase.com/docs/guides/api/api-keys",
+      "localDocPath": "docs/vendor/supabase-api-keys.md",
+      "scope": "Anon key vs service_role key usage rules",
+      "lastReviewedAt": "2026-02-21"
+    },
+    {
+      "key": "revenuecat-expo",
+      "packageName": "react-native-purchases",
+      "versionSource": "TBD",
+      "expectedVersion": "TBD",
+      "officialUrl": "https://docs.revenuecat.com/docs/reactnative",
+      "localDocPath": "docs/vendor/revenuecat-expo.md",
+      "scope": "Subscription management, entitlements",
+      "lastReviewedAt": "2026-02-21"
+    },
+    {
+      "key": "revenuecat-paywalls",
+      "packageName": "react-native-purchases-ui",
+      "versionSource": "TBD",
+      "expectedVersion": "TBD",
+      "officialUrl": "https://docs.revenuecat.com/docs/displaying-paywalls",
+      "localDocPath": "docs/vendor/revenuecat-paywalls.md",
+      "scope": "Paywall UI and offering display",
+      "lastReviewedAt": "2026-02-21"
+    },
+    {
+      "key": "revenuecat-customer-info",
+      "packageName": null,
+      "versionSource": "RevenueCat docs",
+      "expectedVersion": null,
+      "officialUrl": "https://docs.revenuecat.com/docs/customer-info",
+      "localDocPath": "docs/vendor/revenuecat-customer-info.md",
+      "scope": "Customer info sync, entitlement checking",
+      "lastReviewedAt": "2026-02-21"
+    },
+    {
+      "key": "apple-app-review",
+      "packageName": null,
+      "versionSource": "Apple Developer",
+      "expectedVersion": null,
+      "officialUrl": "https://developer.apple.com/app-store/review/guidelines/",
+      "localDocPath": "docs/vendor/apple-app-review-guidelines.md",
+      "scope": "App Store compliance, Health & Fitness category",
+      "lastReviewedAt": "2026-02-21"
+    },
+    {
+      "key": "apple-widgetkit",
+      "packageName": null,
+      "versionSource": "Apple Developer",
+      "expectedVersion": null,
+      "officialUrl": "https://developer.apple.com/documentation/widgetkit",
+      "localDocPath": "docs/vendor/apple-widgetkit-notes.md",
+      "scope": "WidgetKit extension, App Groups, timeline provider",
+      "lastReviewedAt": "2026-02-21"
+    },
+    {
+      "key": "apple-screen-time",
+      "packageName": null,
+      "versionSource": "Apple Developer",
+      "expectedVersion": null,
+      "officialUrl": "https://developer.apple.com/documentation/familycontrols",
+      "localDocPath": "docs/vendor/apple-screen-time-notes.md",
+      "scope": "FUTURE: Screen Time API, Family Controls framework",
+      "lastReviewedAt": "2026-02-21"
+    },
+    {
+      "key": "expo-eas-capabilities",
+      "packageName": null,
+      "versionSource": "Expo docs",
+      "expectedVersion": null,
+      "officialUrl": "https://docs.expo.dev/build-reference/ios-capabilities/",
+      "localDocPath": "docs/vendor/expo-eas-ios-capabilities.md",
+      "scope": "EAS Build iOS capabilities, App Groups, entitlements",
+      "lastReviewedAt": "2026-02-21"
+    },
+    {
+      "key": "expo-app-extensions",
+      "packageName": null,
+      "versionSource": "Expo docs",
+      "expectedVersion": null,
+      "officialUrl": "https://docs.expo.dev/guides/app-extensions/",
+      "localDocPath": "docs/vendor/expo-app-extensions.md",
+      "scope": "Native app extensions (widget target) with Expo",
+      "lastReviewedAt": "2026-02-21"
+    }
+  ]
+}
