@@ -46,6 +46,7 @@ export type PledgeSelection = {
   text: string;
   id: string;
   isPremium: boolean;
+  source: "default" | "custom";
 };
 
 /** Check-in history (bounded). */
