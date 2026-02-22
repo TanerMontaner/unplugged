@@ -4,15 +4,9 @@
  */
 import type { OnboardingProgress, OnboardingStep } from "../../types";
 import { deriveWidgetSafeWhyShort } from "../why/whyFormatter";
+import { STEP_ORDER_V2 } from "./contracts";
 
-const STEP_ORDER: readonly OnboardingStep[] = [
-  "welcome",
-  "why",
-  "name",
-  "first_pledge",
-  "reminder_time",
-  "complete",
-] as const;
+const STEP_ORDER: readonly OnboardingStep[] = STEP_ORDER_V2;
 
 /** True only when all required fields are set AND completed flag is true. */
 export function isOnboardingComplete(progress: OnboardingProgress): boolean {

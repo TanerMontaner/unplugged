@@ -13,6 +13,7 @@ import {
   getNextOnboardingStep,
 } from "../../src/features/onboarding/selectors";
 import type { OnboardingProgress } from "../../src/types";
+import { STEP_ORDER_V2 } from "../../src/features/onboarding/contracts";
 
 // Mock AsyncStorage
 const mockStore: Record<string, string> = {};
@@ -36,6 +37,24 @@ jest.mock("@react-native-async-storage/async-storage", () => ({
   },
 }));
 
+/** Helper to build a full OnboardingProgress with v2 defaults. */
+function makeProgress(
+  overrides: Partial<OnboardingProgress> = {},
+): OnboardingProgress {
+  return {
+    currentStep: "welcome",
+    completed: false,
+    whySet: false,
+    firstPledgeTaken: false,
+    reminderTimeSet: false,
+    detoxTargetsSet: false,
+    commitmentMade: false,
+    paywallSeen: false,
+    paywallResult: null,
+    ...overrides,
+  };
+}
+
 beforeEach(() => {
   Object.keys(mockStore).forEach((k) => delete mockStore[k]);
 });
@@ -52,13 +71,7 @@ describe("onboarding state", () => {
     });
 
     it("returns stored progress when state exists", async () => {
-      const stored: OnboardingProgress = {
-        currentStep: "name",
-        completed: false,
-        whySet: true,
-        firstPledgeTaken: false,
-        reminderTimeSet: false,
-      };
+      const stored = makeProgress({ currentStep: "name", whySet: true });
       await saveOnboardingProgress(stored);
       const progress = await getOnboardingProgress();
       expect(progress.currentStep).toBe("name");
@@ -68,13 +81,7 @@ describe("onboarding state", () => {
 
   describe("saveOnboardingProgress", () => {
     it("persists full progress", async () => {
-      const progress: OnboardingProgress = {
-        currentStep: "why",
-        completed: false,
-        whySet: false,
-        firstPledgeTaken: false,
-        reminderTimeSet: false,
-      };
+      const progress = makeProgress({ currentStep: "why" });
       await saveOnboardingProgress(progress);
       const loaded = await getOnboardingProgress();
       expect(loaded).toEqual(progress);
@@ -83,13 +90,7 @@ describe("onboarding state", () => {
 
   describe("savePartialOnboardingState", () => {
     it("merges a partial update into existing state", async () => {
-      const initial: OnboardingProgress = {
-        currentStep: "why",
-        completed: false,
-        whySet: false,
-        firstPledgeTaken: false,
-        reminderTimeSet: false,
-      };
+      const initial = makeProgress({ currentStep: "why" });
       await saveOnboardingProgress(initial);
       await savePartialOnboardingState({ whySet: true, currentStep: "name" });
       const loaded = await getOnboardingProgress();
@@ -119,18 +120,18 @@ describe("onboarding state", () => {
     });
 
     it("marks firstPledgeTaken when advancing past first_pledge", async () => {
-      await advanceOnboardingStep("why");
-      await advanceOnboardingStep("name");
-      await advanceOnboardingStep("first_pledge");
+      // Advance through v2 steps to first_pledge
+      for (const step of STEP_ORDER_V2.slice(1, STEP_ORDER_V2.indexOf("first_pledge") + 1)) {
+        await advanceOnboardingStep(step);
+      }
       const result = await advanceOnboardingStep("reminder_time");
       expect(result.firstPledgeTaken).toBe(true);
     });
 
     it("marks reminderTimeSet when advancing past reminder_time", async () => {
-      await advanceOnboardingStep("why");
-      await advanceOnboardingStep("name");
-      await advanceOnboardingStep("first_pledge");
-      await advanceOnboardingStep("reminder_time");
+      for (const step of STEP_ORDER_V2.slice(1, STEP_ORDER_V2.indexOf("reminder_time") + 1)) {
+        await advanceOnboardingStep(step);
+      }
       const result = await advanceOnboardingStep("complete");
       expect(result.reminderTimeSet).toBe(true);
       expect(result.completed).toBe(true);
@@ -144,13 +145,9 @@ describe("onboarding state", () => {
 
   describe("resetOnboardingState", () => {
     it("resets to initial state", async () => {
-      await saveOnboardingProgress({
-        currentStep: "name",
-        completed: false,
-        whySet: true,
-        firstPledgeTaken: false,
-        reminderTimeSet: false,
-      });
+      await saveOnboardingProgress(
+        makeProgress({ currentStep: "name", whySet: true }),
+      );
       await resetOnboardingState();
       const progress = await getOnboardingProgress();
       expect(progress.currentStep).toBe("welcome");
@@ -163,7 +160,6 @@ describe("onboarding state", () => {
     it("preserves progress across save/load cycles", async () => {
       await advanceOnboardingStep("why");
       await advanceOnboardingStep("name");
-      // Simulate app restart — just load again
       const progress = await getOnboardingProgress();
       expect(progress.currentStep).toBe("name");
       expect(progress.whySet).toBe(true);
@@ -186,106 +182,98 @@ describe("onboarding state", () => {
 describe("onboarding selectors", () => {
   describe("isOnboardingComplete", () => {
     it("returns false for default state", () => {
-      const progress: OnboardingProgress = {
-        currentStep: "welcome",
-        completed: false,
-        whySet: false,
-        firstPledgeTaken: false,
-        reminderTimeSet: false,
-      };
-      expect(isOnboardingComplete(progress)).toBe(false);
+      expect(isOnboardingComplete(makeProgress())).toBe(false);
     });
 
     it("returns true when completed is true", () => {
-      const progress: OnboardingProgress = {
-        currentStep: "complete",
-        completed: true,
-        whySet: true,
-        firstPledgeTaken: true,
-        reminderTimeSet: true,
-      };
-      expect(isOnboardingComplete(progress)).toBe(true);
+      expect(
+        isOnboardingComplete(
+          makeProgress({
+            currentStep: "complete",
+            completed: true,
+            whySet: true,
+            firstPledgeTaken: true,
+            reminderTimeSet: true,
+          }),
+        ),
+      ).toBe(true);
     });
 
     it("returns false when completed but missing required fields", () => {
-      const progress: OnboardingProgress = {
-        currentStep: "complete",
-        completed: true,
-        whySet: false,
-        firstPledgeTaken: true,
-        reminderTimeSet: true,
-      };
-      expect(isOnboardingComplete(progress)).toBe(false);
+      expect(
+        isOnboardingComplete(
+          makeProgress({
+            currentStep: "complete",
+            completed: true,
+            whySet: false,
+            firstPledgeTaken: true,
+            reminderTimeSet: true,
+          }),
+        ),
+      ).toBe(false);
     });
   });
 
   describe("isReadyForFirstPledge", () => {
     it("returns false before why is set", () => {
-      const progress: OnboardingProgress = {
-        currentStep: "why",
-        completed: false,
-        whySet: false,
-        firstPledgeTaken: false,
-        reminderTimeSet: false,
-      };
-      expect(isReadyForFirstPledge(progress)).toBe(false);
+      expect(
+        isReadyForFirstPledge(makeProgress({ currentStep: "why" })),
+      ).toBe(false);
     });
 
     it("returns true when why is set and pledge not taken", () => {
-      const progress: OnboardingProgress = {
-        currentStep: "first_pledge",
-        completed: false,
-        whySet: true,
-        firstPledgeTaken: false,
-        reminderTimeSet: false,
-      };
-      expect(isReadyForFirstPledge(progress)).toBe(true);
+      expect(
+        isReadyForFirstPledge(
+          makeProgress({ currentStep: "first_pledge", whySet: true }),
+        ),
+      ).toBe(true);
     });
 
     it("returns false when pledge already taken", () => {
-      const progress: OnboardingProgress = {
-        currentStep: "reminder_time",
-        completed: false,
-        whySet: true,
-        firstPledgeTaken: true,
-        reminderTimeSet: false,
-      };
-      expect(isReadyForFirstPledge(progress)).toBe(false);
+      expect(
+        isReadyForFirstPledge(
+          makeProgress({
+            currentStep: "reminder_time",
+            whySet: true,
+            firstPledgeTaken: true,
+          }),
+        ),
+      ).toBe(false);
     });
   });
 
   describe("isReadyForReminderSetup", () => {
     it("returns false before pledge taken", () => {
-      const progress: OnboardingProgress = {
-        currentStep: "first_pledge",
-        completed: false,
-        whySet: true,
-        firstPledgeTaken: false,
-        reminderTimeSet: false,
-      };
-      expect(isReadyForReminderSetup(progress)).toBe(false);
+      expect(
+        isReadyForReminderSetup(
+          makeProgress({ currentStep: "first_pledge", whySet: true }),
+        ),
+      ).toBe(false);
     });
 
     it("returns true when pledge taken and reminder not set", () => {
-      const progress: OnboardingProgress = {
-        currentStep: "reminder_time",
-        completed: false,
-        whySet: true,
-        firstPledgeTaken: true,
-        reminderTimeSet: false,
-      };
-      expect(isReadyForReminderSetup(progress)).toBe(true);
+      expect(
+        isReadyForReminderSetup(
+          makeProgress({
+            currentStep: "reminder_time",
+            whySet: true,
+            firstPledgeTaken: true,
+          }),
+        ),
+      ).toBe(true);
     });
 
     it("returns false when reminder already set", () => {
-      const progress: OnboardingProgress = {
-        currentStep: "complete",
-        completed: false,
-        whySet: true,
-        firstPledgeTaken: true,
-        reminderTimeSet: true,
-      };
-      expect(isReadyForReminderSetup(progress)).toBe(false);
+      expect(
+        isReadyForReminderSetup(
+          makeProgress({
+            currentStep: "complete",
+            whySet: true,
+            firstPledgeTaken: true,
+            reminderTimeSet: true,
+          }),
+        ),
+      ).toBe(false);
     });
   });
 
@@ -311,16 +299,16 @@ describe("onboarding selectors", () => {
   });
 
   describe("getNextOnboardingStep", () => {
-    it("returns why after welcome", () => {
-      expect(getNextOnboardingStep("welcome")).toBe("why");
+    it("returns detox_targets after welcome", () => {
+      expect(getNextOnboardingStep("welcome")).toBe("detox_targets");
     });
 
     it("returns name after why", () => {
       expect(getNextOnboardingStep("why")).toBe("name");
     });
 
-    it("returns first_pledge after name", () => {
-      expect(getNextOnboardingStep("name")).toBe("first_pledge");
+    it("returns personal_plan after name", () => {
+      expect(getNextOnboardingStep("name")).toBe("personal_plan");
     });
 
     it("returns reminder_time after first_pledge", () => {
@@ -334,5 +322,31 @@ describe("onboarding selectors", () => {
     it("returns undefined after complete (no next step)", () => {
       expect(getNextOnboardingStep("complete")).toBeUndefined();
     });
+  });
+});
+
+describe("onboarding v2 step order", () => {
+  it("contains all 15 steps in correct order", () => {
+    expect(STEP_ORDER_V2).toEqual([
+      "welcome",
+      "detox_targets",
+      "time_lost",
+      "life_impact",
+      "prior_attempts",
+      "why",
+      "name",
+      "personal_plan",
+      "science_benefits",
+      "challenge_length",
+      "commitment",
+      "paywall",
+      "first_pledge",
+      "reminder_time",
+      "complete",
+    ]);
+  });
+
+  it("has 15 steps total", () => {
+    expect(STEP_ORDER_V2).toHaveLength(15);
   });
 });

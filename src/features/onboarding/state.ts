@@ -5,6 +5,7 @@
 import type { OnboardingProgress, OnboardingStep } from "../../types";
 import { getItem, setItem, removeItem } from "../../core/storage/storage";
 import { STORAGE_KEYS } from "../../core/storage/keys";
+import { STEP_ORDER_V2 } from "./contracts";
 
 const DEFAULT_PROGRESS: OnboardingProgress = {
   currentStep: "welcome",
@@ -12,6 +13,10 @@ const DEFAULT_PROGRESS: OnboardingProgress = {
   whySet: false,
   firstPledgeTaken: false,
   reminderTimeSet: false,
+  detoxTargetsSet: false,
+  commitmentMade: false,
+  paywallSeen: false,
+  paywallResult: null,
 };
 
 /** Load current onboarding progress from storage. Returns default if none. */
@@ -51,8 +56,17 @@ export async function advanceOnboardingStep(
   };
 
   // Mark flags for steps being left behind
+  if (isStepPast("detox_targets", current.currentStep, step)) {
+    updates.detoxTargetsSet = true;
+  }
   if (isStepPast("why", current.currentStep, step)) {
     updates.whySet = true;
+  }
+  if (isStepPast("commitment", current.currentStep, step)) {
+    updates.commitmentMade = true;
+  }
+  if (isStepPast("paywall", current.currentStep, step)) {
+    updates.paywallSeen = true;
   }
   if (isStepPast("first_pledge", current.currentStep, step)) {
     updates.firstPledgeTaken = true;
@@ -76,14 +90,7 @@ export async function resetOnboardingState(): Promise<void> {
 
 // --- Internal helpers ---
 
-const STEP_ORDER: readonly OnboardingStep[] = [
-  "welcome",
-  "why",
-  "name",
-  "first_pledge",
-  "reminder_time",
-  "complete",
-];
+const STEP_ORDER: readonly OnboardingStep[] = STEP_ORDER_V2;
 
 function stepIndex(step: OnboardingStep): number {
   return STEP_ORDER.indexOf(step);

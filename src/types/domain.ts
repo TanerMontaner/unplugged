@@ -32,14 +32,32 @@ export type UserProfileLocal = {
   analyticsOptIn: boolean;
   createdAt: string; // ISO string
   onboardingCompleted: boolean;
+
+  // Onboarding v2 survey data
+  detoxTargets?: string[];
+  dailyTimeLost?: string;
+  lifeImpacts?: string[];
+  priorAttempts?: string;
+  targetStreakDays?: number;
+  commitmentMade?: boolean;
+  commitmentText?: string;
 };
 
 // --- Onboarding ---
 
 export type OnboardingStep =
   | "welcome"
+  | "detox_targets"
+  | "time_lost"
+  | "life_impact"
+  | "prior_attempts"
   | "why"
   | "name"
+  | "personal_plan"
+  | "science_benefits"
+  | "challenge_length"
+  | "commitment"
+  | "paywall"
   | "first_pledge"
   | "reminder_time"
   | "complete";
@@ -50,6 +68,10 @@ export type OnboardingProgress = {
   whySet: boolean;
   firstPledgeTaken: boolean;
   reminderTimeSet: boolean;
+  detoxTargetsSet: boolean;
+  commitmentMade: boolean;
+  paywallSeen: boolean;
+  paywallResult: "subscribed" | "dismissed" | "skipped" | null;
 };
 
 // --- Daily Check-in Record ---
