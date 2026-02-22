@@ -12,10 +12,14 @@ import StreakRing from "../../src/ui/components/StreakRing";
 import PledgeCard from "../../src/ui/components/PledgeCard";
 import WhyCard from "../../src/ui/components/WhyCard";
 import CTAButton from "../../src/ui/components/CTAButton";
-import { getItem } from "../../src/core/storage/storage";
+import ProgressivePromptCard from "../../src/ui/components/ProgressivePromptCard";
+import { getItem, setItem } from "../../src/core/storage/storage";
 import { STORAGE_KEYS } from "../../src/core/storage/keys";
 import { createInitialStreak } from "../../src/features/pledge/streakMachine";
 import { getRetroCheckinPromptEligibility } from "../../src/features/pledge/retroPrompt";
+import { evaluateNextProgressivePrompt, snoozeProgressivePrompt, dismissProgressivePrompt, acceptProgressivePrompt } from "../../src/features/progressiveSetup/engine";
+import { resolveHomePromptSlot } from "../../src/features/progressiveSetup/homePromptSlot";
+import type { ProgressiveSetupState, ProgressiveSetupPrompt } from "../../src/features/progressiveSetup/contracts";
 import type {
   StreakState,
   DailyStatus,
@@ -26,6 +30,7 @@ import type {
 import { colors } from "../../src/core/constants/colors";
 import { spacing } from "../../src/core/constants/spacing";
 import { getTodayLocalDateKey } from "../../src/utils/date";
+import { nowISO } from "../../src/utils/time";
 
 type RetroPromptModel = {
   show: boolean;
@@ -43,6 +48,7 @@ type HomeViewModel = {
   ctaLabel: string;
   ctaDisabled: boolean;
   retroPrompt: RetroPromptModel | null;
+  progressivePrompt: ProgressiveSetupPrompt | null;
 };
 
 function getGreeting(firstName?: string): string {
@@ -123,6 +129,39 @@ export default function HomeScreen() {
         ? { show: true, targetDateKey: retroResult.targetDateKey }
         : null;
 
+    // Evaluate progressive setup prompt
+    const setupState = await getItem<ProgressiveSetupState>(
+      STORAGE_KEYS.PROGRESSIVE_SETUP_STATE,
+      { promptStates: {} },
+    );
+    const installDate = profile?.createdAt;
+    const daysSinceInstall = installDate
+      ? Math.floor((now.getTime() - new Date(installDate).getTime()) / 86_400_000)
+      : 0;
+
+    const engineResult = evaluateNextProgressivePrompt({
+      input: {
+        streakCount: streak.streakCount,
+        missCount: 0, // TODO: derive from checkin history
+        daysSinceInstall,
+        isPremium: false, // TODO: read from premium cache in I1.x
+        hasReminders: notifPrefs?.enabled ?? false,
+        hasWidget: false, // TODO: read from widget state in J1.x
+        hasFocusBlock: false, // TODO: read from focus state in G1.x
+        hasWhySet: !!profile?.whyPrimary,
+        todayCheckinStatus: streak.todayStatus,
+        focusSessionsCompleted: 0, // TODO: read from focus state in G1.x
+      },
+      state: setupState,
+      nowISO: nowISO(),
+    });
+
+    // Resolve prompt slot: retro wins over progressive
+    const promptSlot = resolveHomePromptSlot({
+      retroPromptAvailable: !!retroPrompt,
+      progressivePrompt: engineResult.prompt,
+    });
+
     setViewModel({
       greeting: getGreeting(profile?.firstName),
       velaState: getVelaStateFromStatus(streak.todayStatus),
@@ -134,12 +173,49 @@ export default function HomeScreen() {
       ctaLabel: getCTALabel(streak.todayStatus, isEveningWindow),
       ctaDisabled: isCTADisabled(streak.todayStatus, isEveningWindow),
       retroPrompt,
+      progressivePrompt: promptSlot.progressivePrompt,
     });
   }, []);
 
   useEffect(() => {
     loadHomeState();
   }, [loadHomeState]);
+
+  const handleProgressiveAccept = async (prompt: ProgressiveSetupPrompt) => {
+    // Analytics: progressive_prompt_accepted
+    const current = await getItem<ProgressiveSetupState>(
+      STORAGE_KEYS.PROGRESSIVE_SETUP_STATE,
+      { promptStates: {} },
+    );
+    const updated = acceptProgressivePrompt(current, prompt.id, nowISO());
+    await setItem(STORAGE_KEYS.PROGRESSIVE_SETUP_STATE, updated);
+    setViewModel((prev) => prev ? { ...prev, progressivePrompt: null } : prev);
+    // TODO: Route to accept target when routes are wired
+  };
+
+  const handleProgressiveSnooze = async (prompt: ProgressiveSetupPrompt) => {
+    // Analytics: progressive_prompt_snoozed
+    const current = await getItem<ProgressiveSetupState>(
+      STORAGE_KEYS.PROGRESSIVE_SETUP_STATE,
+      { promptStates: {} },
+    );
+    // Default snooze: 3 days
+    const snoozeUntil = new Date(Date.now() + 3 * 86_400_000).toISOString();
+    const updated = snoozeProgressivePrompt(current, prompt.id, snoozeUntil);
+    await setItem(STORAGE_KEYS.PROGRESSIVE_SETUP_STATE, updated);
+    setViewModel((prev) => prev ? { ...prev, progressivePrompt: null } : prev);
+  };
+
+  const handleProgressiveDismiss = async (prompt: ProgressiveSetupPrompt) => {
+    // Analytics: progressive_prompt_dismissed
+    const current = await getItem<ProgressiveSetupState>(
+      STORAGE_KEYS.PROGRESSIVE_SETUP_STATE,
+      { promptStates: {} },
+    );
+    const updated = dismissProgressivePrompt(current, prompt.id);
+    await setItem(STORAGE_KEYS.PROGRESSIVE_SETUP_STATE, updated);
+    setViewModel((prev) => prev ? { ...prev, progressivePrompt: null } : prev);
+  };
 
   if (!viewModel) return null;
 
@@ -173,7 +249,7 @@ export default function HomeScreen() {
           </View>
         )}
 
-        {/* Retro check-in banner — suppresses progressive prompt slot when shown */}
+        {/* Prompt slot — retro check-in wins over progressive setup */}
         {viewModel.retroPrompt ? (
           <Pressable
             style={styles.retroBanner}
@@ -192,11 +268,17 @@ export default function HomeScreen() {
             </Text>
             <Text style={styles.retroCTA}>Check in for yesterday</Text>
           </Pressable>
-        ) : (
-          <>
-            {/* Placeholder: progressive setup prompt slot */}
-          </>
-        )}
+        ) : viewModel.progressivePrompt ? (
+          <ProgressivePromptCard
+            title={viewModel.progressivePrompt.title}
+            body={viewModel.progressivePrompt.body}
+            ctaLabel={viewModel.progressivePrompt.ctaLabel}
+            premiumBadge={viewModel.progressivePrompt.premiumRelated}
+            onAccept={() => handleProgressiveAccept(viewModel.progressivePrompt!)}
+            onSnooze={viewModel.progressivePrompt.snoozable ? () => handleProgressiveSnooze(viewModel.progressivePrompt!) : undefined}
+            onDismiss={viewModel.progressivePrompt.dismissible ? () => handleProgressiveDismiss(viewModel.progressivePrompt!) : undefined}
+          />
+        ) : null}
 
         {/* Placeholder: next milestone summary */}
         <View style={styles.placeholder} />
