@@ -1,0 +1,4875 @@
+Excellent. Here’s the **senior-dev prompt pack** for the **first 10 tickets** — ready to paste into Claude (or GPT) one by one.
+
+This is designed so AI behaves like a disciplined junior engineer:
+
+* small scope
+* explicit constraints
+* exact files
+* acceptance tests
+* no room to “get creative” in dangerous ways
+
+---
+
+# How to use this prompt pack
+
+## Before every ticket
+
+Paste this **bootstrap header** first (same every time), then paste the ticket-specific prompt below it.
+
+```text
+You are implementing a production mobile app module in a strict codebase.
+
+You MUST follow:
+1) /docs/implementation-rules.md
+2) /docs/registry.md
+3) /docs/sources.lock.json
+4) /docs/vendor/* relevant docs
+5) Existing code patterns in this repo
+
+Hard rules:
+- Do not invent APIs
+- Do not add dependencies
+- Do not change product decisions
+- Do not weaken privacy
+- Do not add unverified science claims
+- Do not refactor unrelated files
+- If docs are unclear, output BLOCKER (do not guess)
+
+Output format (mandatory):
+1) Plan
+2) Files to change
+3) Code patch / file contents
+4) Why this matches docs
+5) Tests added/updated
+6) Manual QA checklist
+7) Risks / follow-ups
+```
+
+---
+
+# Ticket 1 — A1.1 Repo scaffold + baseline tooling
+
+## Goal
+
+Initialize the app structure and tooling rails. No feature logic.
+
+## Paste into Claude
+
+```text
+Task: Initialize the Unplugged repo with Expo + TypeScript strict mode and the agreed folder structure only.
+
+Scope:
+- Create/adjust baseline project files and folder scaffolding
+- No feature logic
+- No UI screens beyond a minimal boot/smoke screen
+- No business logic
+
+Files allowed to create/edit:
+- package.json
+- tsconfig.json
+- app.config.ts
+- eas.json
+- app/_layout.tsx
+- app/index.tsx
+- src/** (scaffold files only, no implementation)
+- docs/** (empty placeholders only if needed)
+- tests/** (empty placeholders only if needed)
+- eslint/prettier/biome config files
+
+Folder structure to scaffold (minimum):
+- app/(onboarding)
+- app/(main)
+- app/modal
+- app/debug
+- src/core
+- src/features
+- src/ui
+- src/types
+- src/utils
+- docs
+- tests/unit
+- tests/integration
+- tests/e2e
+
+Constraints:
+- TypeScript strict mode ON
+- No new dependencies beyond Expo + TS + lint/test essentials
+- No fake API wrappers
+- No premium/paywall/widgets yet
+
+Acceptance criteria:
+- App boots in Expo dev build
+- TypeScript compiles
+- Folder structure exists
+- Minimal route setup works (can render a placeholder screen)
+
+Tests:
+- none required yet (baseline only)
+
+Return:
+- Full file list created
+- Commands to run locally
+- Any blockers
+```
+
+## Senior review checklist
+
+* Did AI sneak in extra libraries?
+* Is `strict: true` enabled?
+* Did it scaffold too much fake code? (reject if yes)
+
+---
+
+# Ticket 2 — A1.2 Docs registry + anti-hallucination guardrails
+
+## Goal
+
+Create the docs governance system AI must obey.
+
+## Paste into Claude
+
+```text
+Task: Create AI development governance docs and source lock files.
+
+Files to create:
+- docs/registry.md
+- docs/sources.lock.json
+- docs/implementation-rules.md
+- docs/copy-claims-register.md
+- docs/event-taxonomy.md
+- scripts/verify-doc-versions.mjs
+
+Requirements:
+
+1) docs/registry.md
+- Human-readable registry of frameworks/services used in Unplugged
+- Each entry must include:
+  - Name
+  - Purpose in app
+  - Source of truth doc file under docs/vendor/
+  - Version source (package.json or Apple docs)
+  - Notes (known pitfalls)
+
+2) docs/sources.lock.json
+- Machine-readable JSON
+- Fields per source:
+  - key
+  - packageName (if applicable)
+  - versionSource
+  - expectedVersion (if known from package.json)
+  - officialUrl
+  - localDocPath
+  - scope
+  - lastReviewedAt
+- Include entries for:
+  - Expo Router
+  - expo-notifications
+  - expo-haptics
+  - expo-localization
+  - expo-sharing
+  - AsyncStorage
+  - Supabase JS + RLS docs
+  - RevenueCat Expo + CustomerInfo
+  - Apple App Review Guidelines
+  - Apple WidgetKit / App Groups
+  - (Future) Screen Time/Family Controls
+
+3) docs/implementation-rules.md
+- Strict AI rules:
+  - no undocumented APIs
+  - no new dependencies without approval
+  - no permission prompts on first launch
+  - no paywall in onboarding
+  - no service role keys in app
+  - no fake science claims
+  - output format requirements
+  - BLOCKER behavior
+
+4) docs/copy-claims-register.md
+- Approved claims and phrasing
+- Disallowed claims and phrasing
+- Must include:
+  - interruption/refocus (~23 min) approved cautious wording
+  - 90-minute focus cycles approved cautious wording
+  - “Harvard goals study proves...” disallowed wording
+
+5) docs/event-taxonomy.md
+- Stub sections for onboarding, core loop, premium, widgets, focus, settings
+- No full event list yet (just structure)
+
+6) scripts/verify-doc-versions.mjs
+- Validates docs/sources.lock.json schema and presence of required keys
+- Reads package.json and warns on version mismatches where packageName exists
+
+Constraints:
+- Do not invent package versions; read package.json when applicable
+- Keep docs concise and enforceable
+- No feature implementation
+
+Tests:
+- Add a simple script run example in comments/README style
+- No formal test file required for this ticket
+
+Return:
+1) Files created
+2) JSON schema shape used
+3) How this prevents hallucination
+```
+
+## Senior review checklist
+
+* Are the rules strict enough?
+* Did AI include “BLOCKER” behavior explicitly?
+* Is the claims register practical (approved/disallowed wording, not vague)?
+
+---
+
+# Ticket 3 — A1.3 CI baseline + banned-claims checker
+
+## Goal
+
+Catch basic mistakes and fake science copy early.
+
+## Paste into Claude
+
+```text
+Task: Set up a baseline CI workflow and a banned-claims copy checker.
+
+Files to create/edit:
+- .github/workflows/ci.yml
+- scripts/check-copy-claims.mjs
+- package.json (scripts only, if needed)
+- docs/copy-claims-register.md (read-only reference, no edits unless required)
+
+CI must run:
+- install dependencies
+- typecheck
+- lint
+- unit tests (allow zero tests early if configured, but command must exist)
+- copy-claims checker
+
+Copy-claims checker requirements:
+- Scan app/ and src/ for string literals (simple scan is fine)
+- Fail if banned phrases appear (case-insensitive)
+- Initial banned phrases:
+  - "Harvard study proves"
+  - "guaranteed"
+  - "dopamine reset in exactly"
+  - "clinically proven" (unless in allowlist later)
+- Read banned list from docs/copy-claims-register.md OR define a local list with TODO to sync later
+
+Constraints:
+- Keep CI simple and fast
+- No deploy/release jobs yet
+- No third-party scanning services
+
+Acceptance criteria:
+- CI workflow file exists and is valid
+- copy checker exits non-zero on banned phrase
+- package scripts documented (`lint`, `typecheck`, `test`, `check:copy`)
+
+Tests:
+- Add one tiny self-test mode to the script OR comment a reproducible local test command
+
+Return:
+1) Workflow file
+2) Checker script
+3) package.json script changes
+4) Local run commands
+```
+
+## Senior review checklist
+
+* Does CI fail on real errors?
+* Did AI overcomplicate with dependencies?
+* Is the checker actually enforced in CI?
+
+---
+
+# Ticket 4 — A2.1 Domain types + contracts
+
+## Goal
+
+Define typed contracts before building behavior/UI.
+
+## Paste into Claude
+
+```text
+Task: Define strict TypeScript domain contracts for Unplugged v1.
+
+Files to create/edit:
+- src/types/domain.ts
+- src/types/premium.ts
+- src/types/widget.ts
+- src/types/index.ts
+- src/features/onboarding/contracts.ts
+- src/features/pledge/contracts.ts
+- src/features/focus/contracts.ts
+- src/features/progressiveSetup/contracts.ts
+- src/features/milestones/contracts.ts
+- src/features/premium/contracts.ts
+
+Required types (minimum):
+1) UserProfileLocal
+- optional firstName
+- timezone
+- analyticsOptIn
+- whyPrimary
+- whyShort
+- createdAt
+- onboardingCompleted
+
+2) StreakState
+- streakCount
+- bestStreak
+- lastPledgeLocalDate?
+- lastCheckinLocalDate?
+- todayStatus ("unpledged" | "pledged" | "checked_yes" | "checked_no")
+- freezeTokensRemaining
+- pendingRetroCheckinForDate?
+- graceWindowEndsAtISO?
+- version
+
+3) DailyCheckinRecord
+- localDateKey
+- pledgeText
+- pledgedAtISO?
+- checkinStatus
+- checkinAtISO?
+- triggerCategory?
+- reflectionNote?
+- streakAfterCheckin?
+
+4) FocusSession
+- id
+- modeId
+- startedAtISO
+- endedAtISO?
+- status
+- interruptionsCount
+- targetKind (time now, words later extensible)
+
+5) ProgressiveSetupPrompt
+- id
+- type
+- priority
+- title/body
+- ctaLabel
+- premiumRelated boolean
+- snoozable
+- dismissible
+
+6) PremiumEntitlementSnapshot
+- status ("free" | "trial" | "active" | "expired")
+- isPremiumUnlocked
+- source
+- updatedAtISO
+
+7) WidgetPayloadV1
+- version
+- updatedAtISO
+- premiumUnlocked
+- streakCount
+- velaState
+- whyShort?
+- pledgedToday
+- nextMilestone
+- currentPhaseLabel?
+
+Constraints:
+- No runtime logic
+- No any
+- Use string literal unions where appropriate
+- Add comments where future Screen Time integration will extend types
+
+Acceptance criteria:
+- Types compile
+- Imports are clean
+- Feature contracts align with product decisions (free core, premium widgets)
+
+Tests:
+- None required beyond compile, but include a `type-safety examples` comment block if useful
+
+Return:
+1) Type files
+2) Notes on future extensibility
+```
+
+## Senior review checklist
+
+* Any `any`/loose types? reject.
+* Are unions explicit and useful?
+* Did AI accidentally add runtime code? reject.
+
+---
+
+# Ticket 5 — A2.2 Local storage wrapper + migrations
+
+## Goal
+
+Centralize AsyncStorage usage and schema versioning.
+
+## Paste into Claude
+
+```text
+Task: Build the local storage abstraction and migration system for Unplugged.
+
+Files to create/edit:
+- src/core/storage/keys.ts
+- src/core/storage/storage.ts
+- src/core/storage/migrations.ts
+- src/core/storage/secure.ts (stub only, no real secrets yet)
+- src/utils/json.ts
+- tests/unit/storage-migrations.test.ts
+- tests/unit/storage-wrapper.test.ts
+
+Requirements:
+
+1) keys.ts
+- Centralized storage keys
+- Include app schema version key
+- Include keys for:
+  - user profile
+  - streak state
+  - checkin history
+  - notification prefs
+  - onboarding state
+  - progressive setup state
+  - analytics queue
+  - premium cache
+  - widget payload cache
+
+2) storage.ts
+- Typed wrapper around AsyncStorage
+- Functions:
+  - getItem<T>()
+  - setItem<T>()
+  - removeItem()
+  - multiGet/multiSet helpers optional
+- Safe JSON parse fallback (never crash app on corrupted value)
+- Versioned load helper if useful
+
+3) migrations.ts
+- Schema version constant
+- `runMigrationsIfNeeded()` function
+- Support migration steps by version
+- Migration is idempotent
+
+4) secure.ts
+- Stub wrapper with TODO for expo-secure-store (future)
+- No implementation needed yet
+
+5) json.ts
+- shared safe parse/stringify helpers with typed fallback support
+
+Constraints:
+- Use AsyncStorage only (through wrapper)
+- No feature business logic
+- No secrets stored
+- Do not add encryption libs
+
+Acceptance criteria:
+- AsyncStorage access is centralized
+- Corrupted JSON does not crash
+- Migration function can upgrade v0->v1
+- Tests cover corrupted values and migrations
+
+Tests (required):
+- corrupted JSON fallback
+- set/get roundtrip
+- migration from old schema version
+- idempotent migration rerun
+
+Return:
+1) Storage API
+2) Migration strategy
+3) Tests and how to run
+```
+
+## Senior review checklist
+
+* Is raw AsyncStorage imported elsewhere? (should not be)
+* Are migrations idempotent?
+* Does parse failure fail safely?
+
+---
+
+# Ticket 6 — A2.3 IDs + local date/time helpers
+
+## Goal
+
+Create reliable ID/session/date helpers before streak logic.
+
+## Paste into Claude
+
+```text
+Task: Add core utilities for IDs, sessions, and local date/time handling.
+
+Files to create/edit:
+- src/utils/id.ts
+- src/utils/date.ts
+- src/utils/time.ts
+- src/core/localization/timezone.ts
+- tests/unit/date-utils.test.ts
+- tests/unit/id-utils.test.ts
+
+Requirements:
+
+1) id.ts
+- createAnonymousId() (stable format, no PII)
+- createSessionId()
+- createFocusSessionId()
+- No external uuid dependency (use built-in APIs if available)
+
+2) date.ts / time.ts
+- getLocalDateKey(date, timezone?) -> "YYYY-MM-DD"
+- parseLocalDateKey()
+- isSameLocalDate()
+- local date formatting helpers for UI
+- helpers for check-in window math inputs (no business rules)
+
+3) timezone.ts
+- current timezone getter using expo-localization
+- helper to refresh timezone on app foreground
+- fallback behavior if timezone unavailable
+
+Constraints:
+- Keep functions pure where possible
+- No streak/check-in business logic here
+- No hidden global date state
+- No fake timezone assumptions
+
+Acceptance criteria:
+- Utilities are reusable and typed
+- Local date keys are stable around midnight
+- Tests cover boundary cases
+
+Tests (required):
+- date key generation near midnight
+- same-date checks
+- ID format sanity (not exact values)
+
+Return:
+1) Utility functions
+2) Edge cases covered
+3) Tests
+```
+
+## Senior review checklist
+
+* Any UTC-only shortcuts? reject.
+* Any hidden `new Date()` used in pure helper without input? acceptable only if clearly named “now” helper.
+* Is timezone handling explicit?
+
+---
+
+# Ticket 7 — B1.1 Streak state machine (critical)
+
+## Goal
+
+Build the most important business logic as pure functions.
+
+## Paste into Claude
+
+```text
+Task: Implement the Unplugged streak state machine as pure domain logic with exhaustive tests.
+
+Files to create/edit:
+- src/features/pledge/contracts.ts (if needed updates)
+- src/features/pledge/streakMachine.ts
+- docs/streak-machine-spec.md
+- tests/unit/streakMachine.test.ts
+
+This is critical logic. Treat it as a formal state machine.
+
+Requirements:
+1) Pure functions only
+- No storage
+- No UI
+- No notifications
+- No Date.now() internally
+- Inputs must include explicit current local date/time context
+
+2) Actions to support (minimum)
+- takePledge
+- submitCheckinYes
+- submitCheckinNo
+- applyMissedDayTransition (if needed as explicit action)
+- consumeFreezeToken (hook-ready, can be no-op if not used yet)
+
+3) Return shape
+- nextState
+- result code (string union, e.g. "ok" | "already_pledged" | "checkin_not_allowed")
+- optional metadata (streak changed, milestone candidates, etc.)
+
+4) Behavior rules (v1)
+- One pledge per local day
+- One check-in per local day
+- Check-in requires an active pledged/pending day context
+- Duplicate actions are safe no-ops with reason codes
+- Track best streak
+- Keep freeze token field in state even if premium UI not built
+
+5) docs/streak-machine-spec.md
+- State fields
+- Allowed transitions
+- Invalid transitions
+- Reason codes
+
+Constraints:
+- No UI copy strings in machine
+- No direct timezone calculation internals (pass resolved local date/time context)
+- Keep functions small and testable
+
+Acceptance criteria:
+- Machine handles valid/invalid transitions predictably
+- Exhaustive tests exist for main and edge paths
+- Spec doc matches implementation
+
+Tests (required, exhaustive):
+- pledge once/day success
+- pledge twice same day blocked
+- check-in yes without pledge blocked
+- check-in yes after pledge success
+- check-in no after pledge success
+- duplicate check-in blocked
+- best streak updates
+- state serialization-safe (plain object only)
+
+Return:
+1) State machine API and reason codes
+2) Transition table summary
+3) Tests
+4) Any ambiguous product decisions surfaced as BLOCKER (if any)
+```
+
+## Senior review checklist
+
+* Is it truly pure?
+* Did AI bury business rules in tests only? reject.
+* Are reason codes explicit (good for analytics/UI)?
+
+---
+
+# Ticket 8 — B1.2 Check-in timing rules (grace + retro)
+
+## Goal
+
+Separate timing/window logic from streak machine.
+
+## Paste into Claude
+
+```text
+Task: Implement pure check-in timing rules (window, grace period, retro check-in eligibility).
+
+Files to create/edit:
+- src/features/pledge/checkinRules.ts
+- tests/unit/checkinRules.test.ts
+
+Requirements:
+1) Export config constants
+- DEFAULT_EVENING_WINDOW_START (if applicable)
+- GRACE_WINDOW_MINUTES (default 120)
+- RETRO_CHECKIN_CUTOFF_LOCAL_HOUR (configurable)
+- Keep all constants explicit and documented
+
+2) Functions (pure)
+- isCheckinAllowedNow(...)
+- getGraceWindowEnd(...)
+- isWithinGraceWindow(...)
+- isRetroCheckinEligible(...)
+- getCheckinEligibility(...) -> structured result
+  (e.g. allowed | blocked + reason code)
+
+3) Inputs
+- explicit current local datetime
+- user-configured reminder time
+- target pledge date
+- optional timezone/local date key context if needed
+
+4) Output reason codes
+- "before_window"
+- "within_window"
+- "within_grace"
+- "retro_allowed"
+- "retro_expired"
+- "wrong_day"
+- etc.
+
+Constraints:
+- No storage
+- No UI code
+- No hidden “now”
+- No streak updates here
+
+Acceptance criteria:
+- Timing rules are independent and reusable
+- Boundary behavior is deterministic
+- Tests cover edge minutes and cutoff transitions
+
+Tests (required):
+- exact reminder time boundary
+- exact grace end boundary
+- just outside grace boundary
+- retro allowed next morning before cutoff
+- retro expired after cutoff
+- wrong target date handling
+
+Return:
+1) Rule functions and constants
+2) Reason codes
+3) Tests
+```
+
+## Senior review checklist
+
+* Are boundaries explicit and tested?
+* No duplication of streak logic?
+* Good reason codes for UI and analytics?
+
+---
+
+# Ticket 9 — B1.3 Pledge engine (message selection, no repeat)
+
+## Goal
+
+Build daily pledge message selection logic safely.
+
+## Paste into Claude
+
+```text
+Task: Build the pledge message engine and pledge pool for Unplugged.
+
+Files to create/edit:
+- src/core/constants/pledges.ts
+- src/features/pledge/pledgeEngine.ts
+- tests/unit/pledgeEngine.test.ts
+
+Requirements:
+
+1) pledges.ts
+- Export a curated pledge pool (start with ~30-40 placeholders max, easy to expand later)
+- Tone must match Unplugged:
+  - calm
+  - identity-based
+  - no shame
+  - no fake neuroscience
+- No user-specific personalization in static list
+
+2) pledgeEngine.ts
+- selectDailyPledge(options)
+- Must support:
+  - avoid immediate repeat (yesterday != today)
+  - optional seeded selection (for deterministic tests)
+  - future support for custom premium pledges (design extension point now)
+- Return:
+  - selected pledge text
+  - source ("default" | "custom")
+  - selection metadata if useful
+
+3) Future-ready extension
+- Function signature should support `customPledges?: string[]`
+- But do not implement premium gating here
+
+Constraints:
+- No UI
+- No storage calls
+- No random-only behavior without a deterministic test path
+- No long list generation scripts in this ticket
+
+Acceptance criteria:
+- Engine avoids consecutive duplicates
+- Works with small pools
+- Deterministic behavior testable
+
+Tests (required):
+- no-repeat with default pool
+- fallback behavior if pool size = 1
+- seeded deterministic selection
+- custom pool merge/precedence behavior (basic)
+
+Return:
+1) Pledge pool and engine
+2) Tone notes for future copy expansion
+3) Tests
+```
+
+## Senior review checklist
+
+* Tone okay (not cheesy/preachy)?
+* Seedable/deterministic logic present?
+* No business gating mixed in?
+
+---
+
+# Ticket 10 — C1.1 Onboarding state store (resumable)
+
+## Goal
+
+Create onboarding state management before UI screens.
+
+## Paste into Claude
+
+```text
+Task: Build the onboarding state store and selectors (local-first, resumable).
+
+Files to create/edit:
+- src/features/onboarding/contracts.ts (if needed)
+- src/features/onboarding/state.ts
+- src/features/onboarding/selectors.ts
+- tests/unit/onboardingState.test.ts
+
+Requirements:
+
+1) State shape must support:
+- currentStep
+- optional firstName
+- whyPrimary (required before completion)
+- whyShort (widget-safe short version)
+- reminder setup:
+  - morningReminderTime (optional default)
+  - eveningReminderTime (required by end)
+  - notificationsPermissionStatus (normalized enum)
+- onboardingCompleted boolean
+- timestamps (created/updated)
+- version
+
+2) State API (local-first)
+- loadOnboardingState()
+- savePartialOnboardingState(patch)
+- resetOnboardingState() (debug-safe)
+- completeOnboarding()
+- Keep storage calls inside this module via storage wrapper
+
+3) Selectors
+- getCurrentOnboardingStep()
+- isReadyForFirstPledge()
+- isReadyForReminderSetup()
+- isOnboardingComplete()
+- getWhyPreviewShort()
+
+4) Resume support
+- If user closes app mid-onboarding, state resumes correctly
+- No data loss on partial saves
+
+Constraints:
+- No screen/UI code
+- No notification permission requests here
+- No premium/paywall logic here
+- Use existing storage wrapper only
+
+Acceptance criteria:
+- State persists and reloads
+- Selectors are pure and typed
+- Partial progress survives app restart
+- Tests cover interrupted onboarding resume
+
+Tests (required):
+- initial state load defaults
+- partial save/load roundtrip
+- completion transition
+- reset behavior
+- selector correctness
+
+Return:
+1) State module API
+2) Selector list
+3) Tests
+4) Any assumptions about step IDs (document them)
+```
+
+## Senior review checklist
+
+* Is it resumable and robust?
+* Any UI logic leaking into state?
+* Are step IDs/flow explicit and future-safe?
+
+---
+
+
+
+Perfect — here’s the **next 10 ready-to-paste prompts (Tickets 11–20)** in the same format, with senior-dev constraints and sequencing intact.
+
+Use the **same bootstrap header** you already have before each ticket prompt.
+
+---
+
+# Ticket 11 — B2.1 Notification permission service (no first-launch prompt)
+
+## Goal
+
+Create a clean notification permission layer with normalized statuses and zero accidental auto-prompts.
+
+## Paste into Claude
+
+```text
+Task: Implement the notification permission service and reminder copy helpers for Unplugged.
+
+Files to create/edit:
+- src/core/notifications/permissions.ts
+- src/core/notifications/copy.ts
+- src/core/notifications/contracts.ts
+- tests/unit/notificationPermissions.test.ts
+
+Requirements:
+
+1) permissions.ts
+- Create a normalized permission status enum/type:
+  - "undetermined"
+  - "granted"
+  - "denied"
+  - "provisional" (if supported/mapped)
+  - "unsupported"
+- Expose:
+  - getNotificationPermissionStatus()
+  - requestNotificationPermission()
+  - canScheduleNotifications(status)
+- Wrap Expo Notifications APIs only (no direct use outside this module)
+
+2) copy.ts
+- Export copy helpers for:
+  - morning pledge reminder
+  - evening check-in reminder
+- Copy variants must support optional why text insertion (safe fallback if missing)
+- Keep tone calm, identity-based, non-shaming
+
+3) contracts.ts
+- Shared types for notification time preferences and permission status
+
+Constraints:
+- Do NOT request permission automatically anywhere in this ticket
+- Do NOT schedule notifications yet (that’s next ticket)
+- No UI code
+- No storage calls unless strictly needed for normalization cache (prefer no cache)
+
+Acceptance criteria:
+- Permission status is normalized for app use
+- request function is explicit and isolated
+- Reminder copy helpers support generic + personalized variants
+- Unit tests mock Expo Notifications behavior
+
+Tests (required):
+- status mapping for granted/denied/undetermined
+- request function result mapping
+- canScheduleNotifications() behavior
+- copy helper fallback when why is empty
+
+Analytics hooks (no tracker implementation here, just callback points/comments):
+- notification_permission_prompted
+- notification_permission_result
+
+Return:
+1) Permission service API
+2) Copy helper API
+3) Tests
+4) Notes on how UI should call this safely (no auto prompt)
+```
+
+## Senior review checklist
+
+* No hidden permission request on import/init
+* Status mapping is app-friendly and explicit
+* Copy tone matches Unplugged
+
+---
+
+# Ticket 12 — B2.2 Local notification scheduler (morning + evening)
+
+## Goal
+
+Schedule and reschedule local reminders safely and idempotently.
+
+## Paste into Claude
+
+```text
+Task: Implement the local notification scheduler for morning pledge and evening check-in reminders.
+
+Files to create/edit:
+- src/core/notifications/scheduler.ts
+- src/core/notifications/contracts.ts (update if needed)
+- src/core/storage/keys.ts (if adding notification schedule metadata key)
+- src/core/storage/storage.ts (only if helper methods are needed)
+- tests/unit/notificationScheduler.test.ts
+
+Requirements:
+
+1) scheduler.ts
+Implement:
+- scheduleDailyReminders(preferences, context)
+- rescheduleDailyReminders(preferences, context)
+- cancelDailyReminders()
+- getScheduledReminderMetadata() (from local storage)
+- ensureReminderScheduleConsistency() (optional helper)
+
+2) Preferences input must support:
+- morning reminder time (default okay)
+- evening reminder time (user set)
+- optional whyShort for personalized copy
+- enabled flag(s)
+
+3) Idempotency
+- Re-running schedule with same prefs must not create duplicates
+- Store scheduled notification identifiers locally
+- Reschedule should cancel old and replace cleanly
+
+4) Copy
+- Use src/core/notifications/copy.ts only
+- Include personalized why when available (graceful fallback)
+
+Constraints:
+- Use Expo local notifications only
+- Do not request permission in this ticket
+- If permission denied, return a safe result (no throw)
+- No UI code
+
+Acceptance criteria:
+- Can schedule morning + evening reminders
+- Can cancel and reschedule reliably
+- Scheduled IDs persisted and reusable
+- No duplicate notifications from repeat calls
+- Unit tests use mocks (no real scheduling)
+
+Tests (required):
+- schedule success path
+- schedule no-op/blocked when permission not allowed
+- reschedule cancels old IDs and stores new IDs
+- cancel handles missing IDs safely
+- idempotent schedule behavior
+
+Analytics hooks (comments/callback points):
+- reminders_scheduled
+- reminders_rescheduled
+- reminders_disabled
+
+Return:
+1) Scheduler API
+2) Stored metadata structure
+3) Tests
+4) Known integration points for onboarding/settings
+```
+
+## Senior review checklist
+
+* Truly idempotent? (critical)
+* No permission prompts inside scheduler
+* Local storage metadata is clean and versionable
+
+---
+
+# Ticket 13 — B2.3 Notification tap handling + deep links
+
+## Goal
+
+Handle reminder taps and route users to the correct screen (Home or Check-in).
+
+## Paste into Claude
+
+```text
+Task: Implement local notification response handling and deep-link route mapping.
+
+Files to create/edit:
+- src/core/notifications/handlers.ts
+- src/core/navigation/routes.ts
+- app/_layout.tsx (wiring only)
+- tests/integration/notification-deeplink.test.ts
+- tests/unit/notificationHandlers.test.ts
+
+Requirements:
+
+1) routes.ts
+- Centralize route constants/builders:
+  - home
+  - checkin
+  - paywall (future-safe)
+  - widgets unlock route (future-safe)
+- Add helper to build deep-link paths from notification payload type
+
+2) handlers.ts
+- Register notification response listener
+- Parse notification payload safely
+- Route:
+  - morning reminder -> Home
+  - evening reminder -> Check-in
+- Graceful fallback:
+  - unknown payload -> Home
+- Avoid duplicate navigation loops
+
+3) app/_layout.tsx wiring
+- Hook notification handler registration in app root
+- Ensure cleanup on unmount if applicable
+- Keep app shell clean (delegate logic to handlers.ts)
+
+Constraints:
+- No screen logic in handlers
+- No storage mutations here
+- No analytics tracker implementation here (just callback/hook points)
+
+Acceptance criteria:
+- Notification taps reliably route to expected screens
+- Unknown/malformed payload doesn’t crash
+- Route mapping is centralized and reusable
+- Tests cover payload parsing and fallback behavior
+
+Tests (required):
+- morning payload -> home route
+- evening payload -> checkin route
+- missing payload fields -> fallback route
+- unknown type -> fallback route
+
+Analytics hooks:
+- notification_opened (payload type included)
+
+Return:
+1) Route mapping and handler API
+2) App root wiring
+3) Tests
+4) Any assumptions about Expo Router deep-link format
+```
+
+## Senior review checklist
+
+* No navigation logic duplicated in screens
+* Unknown payload fallback is safe
+* Handlers aren’t doing business logic
+
+---
+
+# Ticket 14 — C1.2 Onboarding UI screens (Welcome → Why → Name → First Pledge)
+
+## Goal
+
+Build the first-value onboarding path (trust-first, no paywall).
+
+## Paste into Claude
+
+```text
+Task: Implement onboarding UI screens up to the first pledge ritual:
+Welcome -> Why -> Name -> First Pledge
+
+Files to create/edit:
+- app/(onboarding)/_layout.tsx
+- app/(onboarding)/welcome.tsx
+- app/(onboarding)/why.tsx
+- app/(onboarding)/name.tsx
+- app/(onboarding)/first-pledge.tsx
+- src/ui/components/Screen.tsx
+- src/ui/components/CTAButton.tsx
+- src/ui/components/Vela.tsx
+- src/ui/components/WhyCard.tsx (or lightweight version for onboarding)
+- src/ui/components/PledgeCard.tsx
+- src/features/onboarding/state.ts (wire existing API only)
+- src/features/onboarding/selectors.ts (wire existing selectors only)
+- tests/integration/onboarding-first-pledge-flow.test.ts
+- tests/unit/onboardingScreens.test.ts (basic render states)
+
+Requirements:
+
+1) Welcome screen
+- Vela visible (subtle idle animation okay if component supports it)
+- Title + short subtitle
+- Single CTA: Start
+- No permission asks
+- No paywall
+
+2) Why screen (most important)
+- Ask for primary why
+- Provide quick option chips + custom input
+- Must produce:
+  - whyPrimary
+  - whyShort (can auto-generate/truncate for now)
+- CTA disabled until valid why exists
+
+3) Name screen
+- Optional first name
+- Explicit trust note: stored on this device
+- Skip allowed
+
+4) First Pledge screen
+- Show today’s pledge card
+- CTA: “Take My Pledge” / “Light Vela”
+- On success:
+  - haptic feedback
+  - Vela response
+  - save pledge state via action/domain layer (if action layer not ready, use temporary onboarding-safe adapter and mark TODO)
+  - navigate to reminder-time screen (next ticket)
+
+Constraints:
+- No paywall
+- No notification permission prompt here
+- No direct storage writes from screen components except through onboarding/state or action helpers
+- Tone must be calm, identity-based, non-shaming
+
+Acceptance criteria:
+- Flow works end-to-end to first pledge
+- Why is required; Name is optional
+- First pledge creates the “success moment”
+- Onboarding progress persists if app closes mid-flow
+- Screen transitions are deterministic
+
+Tests (required):
+- Why CTA disabled/enabled validation
+- Name skip path
+- First pledge CTA triggers action path
+- Resume state lands on correct onboarding step (basic integration)
+
+Analytics events (use canonical event names only):
+- onboarding_step_viewed
+- why_created
+- pledge_taken (first pledge)
+- onboarding_progress_saved
+
+Return:
+1) Screens implemented
+2) State/action wiring notes
+3) Tests
+4) Any temporary adapter used (must be clearly marked TODO)
+```
+
+## Senior review checklist
+
+* No paywall sneaked in
+* Why collection is friction-light, not a form wall
+* First pledge feels rewarding but not over-animated
+
+---
+
+# Ticket 15 — C1.3 Reminder setup + permission ask (correct timing)
+
+## Goal
+
+Ask for reminder time and notification permission only after first value.
+
+## Paste into Claude
+
+```text
+Task: Implement the onboarding reminder setup screen and completion screen, including the correct notification permission timing.
+
+Files to create/edit:
+- app/(onboarding)/reminder-time.tsx
+- app/(onboarding)/complete.tsx
+- src/features/onboarding/state.ts (wiring only)
+- src/core/notifications/permissions.ts (use existing)
+- src/core/notifications/scheduler.ts (use existing)
+- src/core/notifications/contracts.ts (if needed)
+- tests/integration/onboarding-reminder-setup.test.ts
+- tests/unit/reminderTimeScreen.test.ts
+
+Requirements:
+
+1) reminder-time screen
+- Ask for evening check-in time (required for best experience)
+- Morning reminder can have a sensible default (editable)
+- UI should feel like “set your rhythm,” not permissions nagging
+- Primary CTA:
+  - “Enable reminders” (if permission not granted yet)
+  - or “Save reminders” (if already granted)
+- Secondary action:
+  - “I’ll check in manually” / skip path
+
+2) Permission timing
+- Only call requestNotificationPermission() when user explicitly taps enable CTA
+- If denied:
+  - continue onboarding
+  - app remains fully functional
+  - show non-punitive copy
+
+3) Scheduling
+- If granted, schedule morning + evening reminders
+- Store chosen times in onboarding/profile state
+- Handle scheduling failures gracefully (do not block onboarding completion)
+
+4) complete.tsx
+- Confirm setup complete
+- Route to main Home screen
+- No paywall here
+
+Constraints:
+- No paywall in onboarding completion
+- No forced permission
+- No direct Expo Notifications API calls from UI (must go through service/scheduler)
+
+Acceptance criteria:
+- Granted, denied, and skip paths all complete onboarding
+- Reminder times persist
+- Scheduling runs only when permission allows
+- UI copy remains trust-first
+
+Tests (required):
+- permission granted path schedules reminders
+- permission denied path completes onboarding without crash
+- manual/skip path completes onboarding
+- time values persist correctly
+
+Analytics events:
+- notification_permission_prompted
+- notification_permission_result
+- reminders_scheduled (if granted)
+- onboarding_completed
+
+Return:
+1) Screen implementations
+2) Permission/scheduler wiring
+3) Tests
+4) Any UX copy notes for denied path
+```
+
+## Senior review checklist
+
+* Permission ask only on explicit CTA (critical)
+* Denied path is still smooth
+* No paywall after onboarding completion
+
+---
+
+# Ticket 16 — D1.1 Home screen shell (daily ritual surface)
+
+## Goal
+
+Build the Home screen structure that shows pledge status, streak, Vela, and the user’s why.
+
+## Paste into Claude
+
+```text
+Task: Implement the Home screen shell as the daily ritual surface.
+
+Files to create/edit:
+- app/(main)/home.tsx
+- src/ui/components/Screen.tsx (if needed)
+- src/ui/components/Vela.tsx (refine if needed)
+- src/ui/components/PledgeCard.tsx
+- src/ui/components/WhyCard.tsx
+- src/ui/components/StreakRing.tsx
+- src/ui/components/CTAButton.tsx
+- src/features/pledge/contracts.ts (read-only usage)
+- tests/unit/homeScreenStates.test.ts
+- tests/integration/home-screen-rendering.test.ts (basic)
+
+Requirements:
+
+Home screen must display (above the fold):
+- Greeting (name optional, fallback generic)
+- Vela (state-aware placeholder okay if full animation not ready)
+- Streak count
+- Today’s pledge card
+- Why card (always visible)
+- Next check-in time (if reminders set)
+- One dominant CTA (state-dependent)
+
+CTA states (visual only for this ticket, wiring later):
+- Unpledged: "Take My Pledge"
+- Pledged: "Promise Made ✓"
+- Check-in pending: "Check in tonight"
+- Day complete: "Day complete ✓"
+
+Also include placeholder areas (non-functional for now):
+- Next milestone summary
+- Progressive setup prompt slot (empty state)
+- Focus block entry point (teaser/button)
+
+Constraints:
+- This ticket is UI shell + state mapping only
+- Do not implement pledge action logic yet
+- No paywall logic on Home in this ticket
+- Keep layout minimal and premium dark mode style
+
+Acceptance criteria:
+- Home renders correctly for mocked state variants
+- Why card is always visible
+- One CTA only, state-based
+- No cluttered secondary actions
+
+Tests (required):
+- render for each CTA state variant
+- name present vs absent greeting
+- why card fallback text when why missing (should be safe)
+
+Analytics events (view only):
+- home_viewed
+- why_card_viewed (if emitted on render/visibility; optional hook)
+
+Return:
+1) Home screen UI
+2) State props/selector mapping assumptions
+3) Tests
+4) TODOs for later action wiring (explicit)
+```
+
+## Senior review checklist
+
+* One primary CTA only
+* Why is visible (retention-critical)
+* No early premium clutter
+
+---
+
+# Ticket 17 — D1.2 Home pledge action wiring (pledge CTA → state)
+
+## Goal
+
+Wire the Home CTA to the pledge domain logic and persistence.
+
+## Paste into Claude
+
+```text
+Task: Wire the Home screen pledge CTA to domain logic, local state, and feedback (haptics/Vela).
+
+Files to create/edit:
+- src/features/pledge/pledgeActions.ts (new)
+- app/(main)/home.tsx
+- src/features/pledge/streakMachine.ts (read-only usage)
+- src/features/pledge/pledgeEngine.ts (read-only usage)
+- src/core/storage/storage.ts (use existing wrapper only)
+- src/core/constants/pledges.ts (read-only)
+- src/ui/components/Vela.tsx (if action state props needed)
+- tests/integration/home-pledge-action.test.ts
+- tests/unit/pledgeActions.test.ts
+
+Requirements:
+
+1) Create pledgeActions.ts (action layer)
+- Functions:
+  - takeTodayPledge(context)
+  - getTodayPledgeViewModel()
+- Responsibilities:
+  - read current state from storage
+  - get/select today pledge text
+  - call streak machine takePledge()
+  - persist updated state/history
+  - return UI-friendly result object
+- No UI code inside action layer
+
+2) Home wiring
+- CTA tap calls pledge action
+- On success:
+  - haptic feedback
+  - update UI state
+  - trigger Vela response state
+- On duplicate same-day pledge:
+  - no crash
+  - show friendly no-op behavior/message hook
+
+3) Data updates
+- Persist:
+  - streak state
+  - daily record/pledge data
+- Keep storage access centralized via wrapper
+
+Constraints:
+- Do not call streak machine directly from UI (must go through action layer)
+- No paywall trigger here
+- No widget bridge writes yet (can leave TODO hook)
+- No notification scheduling logic here
+
+Acceptance criteria:
+- “Take My Pledge” works once/day
+- Duplicate tap same day is safe no-op
+- UI updates immediately after success
+- Action layer is testable independent of UI
+
+Tests (required):
+- successful pledge flow updates state
+- duplicate same-day pledge returns reason code/no-op
+- persisted reload shows pledged state
+- action layer handles missing initial state (bootstraps defaults)
+
+Analytics events:
+- pledge_taken
+- streak_updated (if your event taxonomy emits on pledge-stage updates)
+- home_cta_tapped (optional)
+
+Return:
+1) Action layer API
+2) Home wiring summary
+3) Tests
+4) TODO hook locations for widget payload refresh and analytics tracking
+```
+
+## Senior review checklist
+
+* UI doesn’t touch storage directly
+* Action layer returns structured result codes
+* Duplicate pledge path is graceful
+
+---
+
+# Ticket 18 — D2.1 Evening check-in screen UI (10-second path)
+
+## Goal
+
+Build the check-in screen UI with a fast yes/no flow and optional reflection.
+
+## Paste into Claude
+
+```text
+Task: Implement the Evening Check-in screen UI with a 10-second completion path.
+
+Files to create/edit:
+- app/(main)/checkin.tsx
+- app/modal/reflection-log.tsx (or inline component if simpler)
+- src/ui/components/Screen.tsx (if needed)
+- src/ui/components/CTAButton.tsx
+- src/ui/components/Vela.tsx (state display only)
+- tests/unit/checkinScreenStates.test.ts
+- tests/integration/checkin-ui-flow.test.ts
+
+Requirements:
+
+1) Check-in main UI
+- Title reflects promise/ritual:
+  - e.g. “How did today’s promise go?”
+- Two primary buttons only:
+  - “Yes, I kept it”
+  - “Not really”
+- Vela visible (state-aware placeholder okay)
+- Optional subtle reminder of Why (small card/text)
+
+2) Reflection flow (optional)
+- If user taps “Not really,” offer optional trigger selection:
+  - social media
+  - short videos
+  - messaging
+  - news
+  - work avoidance
+  - other
+- Reflection must be skippable
+- No shame language
+
+3) UX priorities
+- 10-second path for “Yes”
+- “Not really” path can still be quick
+- Clean layout, one focus area
+
+Constraints:
+- UI only in this ticket (no streak updates yet)
+- No direct storage writes
+- No timing/grace logic in screen
+- No paywall trigger here
+
+Acceptance criteria:
+- Check-in screen renders for basic states
+- Yes/No actions produce callbacks/hooks
+- Optional reflection selection works and is skippable
+- Tone stays supportive
+
+Tests (required):
+- Yes button callback fires
+- Not really -> reflection prompt appears
+- Reflection can be skipped
+- Trigger chip selection state works
+
+Analytics event hooks:
+- checkin_viewed
+- reflection_prompt_viewed
+
+Return:
+1) Screen UI
+2) Interaction callbacks expected from action layer
+3) Tests
+4) Copy choices used (brief)
+```
+
+## Senior review checklist
+
+* “Yes” path is truly fast
+* “Not really” isn’t punitive
+* No business logic leaked into UI
+
+---
+
+# Ticket 19 — D2.2 Check-in action wiring (yes/no → streak update)
+
+## Goal
+
+Wire the check-in screen to the streak machine + timing rules + persistence.
+
+## Paste into Claude
+
+```text
+Task: Wire the Evening Check-in screen actions to timing rules, streak machine, and local persistence.
+
+Files to create/edit:
+- src/features/pledge/checkinActions.ts (new)
+- app/(main)/checkin.tsx
+- src/features/pledge/streakMachine.ts (use existing)
+- src/features/pledge/checkinRules.ts (use existing)
+- src/core/storage/storage.ts (use wrapper only)
+- tests/unit/checkinActions.test.ts
+- tests/integration/checkin-submit-flow.test.ts
+
+Requirements:
+
+1) Create checkinActions.ts (action layer)
+Implement:
+- submitEveningCheckinYes(context)
+- submitEveningCheckinNo(context)
+- getCheckinEligibilityForToday(context)
+- optional: getCheckinViewModel(context)
+
+Responsibilities:
+- Load relevant local state
+- Evaluate timing eligibility via checkinRules
+- Apply streak transition via streakMachine
+- Persist updated streak + daily record
+- Return UI-friendly result object:
+  - success/blocked
+  - reason code
+  - updated state summary
+  - reflectionNeeded boolean (for no path)
+
+2) Handle yes/no outcomes
+- Yes:
+  - updates streak state correctly
+  - returns success metadata
+- Not really:
+  - applies no/miss behavior per streak machine
+  - includes selected trigger category if provided
+  - reflection note optional
+
+3) Timing behavior
+- Use timing rules only from checkinRules
+- If blocked:
+  - return structured reason code (no throw)
+  - UI can show friendly message
+
+4) UI wiring
+- Check-in screen buttons call action layer
+- On success:
+  - update local UI state
+  - trigger haptic / Vela response hooks
+- On blocked:
+  - show friendly fallback (hook/callback okay)
+
+Constraints:
+- UI must not call streak machine or checkinRules directly
+- No analytics transport calls directly in UI (event hooks only)
+- No paywall logic here
+- Keep action layer pure-ish except storage IO
+
+Acceptance criteria:
+- Yes and Not really flows persist correctly
+- Timing restrictions enforced
+- Duplicate submissions are safe
+- Action layer returns clear reason codes and metadata
+
+Tests (required):
+- yes success path
+- no success path with trigger category
+- blocked before window / after cutoff path
+- duplicate submit path
+- missing initial state fallback handling
+
+Analytics events:
+- evening_checkin_submitted
+- streak_updated
+- reflection_logged (if trigger selected / note saved)
+- checkin_window_missed (blocked cases)
+
+Return:
+1) Action layer API
+2) Check-in screen wiring
+3) Tests
+4) Reason codes and UI mapping notes
+```
+
+## Senior review checklist
+
+* Timing rules only used via action layer
+* Duplicate submit protection present
+* Action layer returns structured results (not booleans only)
+
+---
+
+# Ticket 20 — D2.3 Retro check-in prompt (next morning banner)
+
+## Goal
+
+Prompt the user the next morning to close yesterday’s missed check-in (if eligible).
+
+## Paste into Claude
+
+```text
+Task: Implement the Retro Check-in prompt eligibility logic and Home banner integration.
+
+Files to create/edit:
+- src/features/pledge/retroPrompt.ts (new)
+- app/(main)/home.tsx
+- src/features/progressiveSetup/engine.ts (read-only integration point only, no logic rewrite)
+- tests/unit/retroPrompt.test.ts
+- tests/integration/retro-prompt-home.test.ts
+
+Requirements:
+
+1) retroPrompt.ts
+Implement:
+- getRetroCheckinPromptEligibility(context)
+- buildRetroCheckinPromptModel(context)
+Return structured result:
+- show: boolean
+- reason code
+- targetDateKey (yesterday)
+- expiresAt
+- priority (for prompt arbitration)
+
+Eligibility must consider:
+- yesterday had pledge but no completed check-in
+- current time is before retro cutoff
+- no completed retro already
+- not suppressed by immediate post-miss state (if applicable)
+
+2) Home integration
+- Show a banner/card when retro prompt is eligible
+- Banner actions:
+  - “Check in for yesterday” -> route to check-in with target date context
+  - “Dismiss” (optional)
+- Must not stack with progressive setup prompt:
+  - if retro prompt is shown, progressive prompt slot is suppressed for that session
+
+3) Routing
+- Route to Check-in screen with explicit targetDateKey parameter
+- Check-in screen/action layer can already handle target date context (if not, add TODO hook and stub param support)
+
+Constraints:
+- No streak logic in retroPrompt.ts
+- No timing calculations duplicated (reuse checkinRules where appropriate)
+- Keep Home uncluttered (one banner max)
+
+Acceptance criteria:
+- Retro prompt appears only when truly eligible
+- Banner routes correctly
+- Progressive prompt is suppressed when retro prompt is active
+- Tests cover eligibility edges and Home rendering state
+
+Tests (required):
+- eligible prompt shown
+- prompt hidden after cutoff
+- prompt hidden if yesterday already checked in
+- priority suppresses progressive prompt slot
+- route targetDateKey passed correctly
+
+Analytics events:
+- retro_checkin_prompt_shown
+- retro_checkin_opened
+- retro_checkin_dismissed (if dismiss action implemented)
+
+Return:
+1) Retro prompt helper API
+2) Home integration summary
+3) Tests
+4) Any check-in route param assumptions (document clearly)
+```
+
+## Senior review checklist
+
+* No duplicate timing logic
+* Retro prompt doesn’t compete with other prompts
+* Banner is minimal and useful (not naggy)
+
+---
+
+# Recommended execution order for these 10 (important)
+
+Do them in this order:
+
+1. **11** B2.1 permission service
+2. **12** B2.2 scheduler
+3. **13** B2.3 tap/deeplink handling
+4. **14** C1.2 onboarding UI (first pledge)
+5. **15** C1.3 reminder setup + permission ask
+6. **16** D1.1 home shell
+7. **17** D1.2 home pledge action wiring
+8. **18** D2.1 check-in UI
+9. **19** D2.2 check-in action wiring
+10. **20** D2.3 retro check-in prompt
+
+That sequence keeps you from building UI on top of missing services.
+
+---
+
+# Senior-dev note on what to review extra carefully in these 10
+
+The biggest failure risks here are:
+
+* **Ticket 12 (scheduler)** → duplicate notifications if not idempotent
+* **Ticket 15 (permission timing)** → accidental first-launch prompt
+* **Ticket 19 (check-in actions)** → broken streaks due to mixed timing/business logic
+* **Ticket 20 (retro prompt)** → annoying nag behavior if eligibility is sloppy
+
+If those 4 are solid, your retention loop foundation is very strong.
+
+---
+
+
+
+Perfect — here’s the **next 10 ready-to-paste prompts (Tickets 21–30)**, continuing exactly in the same senior-dev style.
+
+These cover:
+
+* **milestones + share cards**
+* **progressive setup engine + home prompt card**
+* **focus blocks (90-minute science-based)**
+* **analytics event catalog + queue**
+* **Supabase analytics transport**
+
+Use the **same bootstrap header** before each ticket prompt.
+
+---
+
+# Ticket 21 — E1.1 Milestone engine + unlock tracking
+
+## Goal
+
+Implement milestone thresholds and unlock logic (free + premium tiers) as pure domain code.
+
+## Paste into Claude
+
+```text id="h2v7qn"
+Task: Build the Milestone engine and unlock tracking logic for Unplugged.
+
+Files to create/edit:
+- src/features/milestones/milestones.ts
+- src/features/milestones/badgeUnlocks.ts
+- src/features/milestones/contracts.ts (update if needed)
+- tests/unit/milestones.test.ts
+
+Requirements:
+
+1) milestones.ts
+- Define milestone thresholds as data, not hardcoded logic
+- Include free and premium milestone tiers
+- Suggested thresholds (configurable):
+  - Free: 3, 7, 14, 30
+  - Premium: 60, 90, 180, 365
+- Each milestone entry should include:
+  - id
+  - days
+  - tier ("free" | "premium")
+  - title
+  - optional short description
+  - badgeKey / artworkKey (future-ready)
+
+2) badgeUnlocks.ts
+Implement pure helpers:
+- getNextMilestone(streakCount, entitlement?)
+- getUnlockedMilestones(streakCount, entitlement?)
+- detectNewUnlocks(previousStreak, nextStreak, entitlement?)
+- isMilestonePremium(milestoneId)
+
+3) Behavior
+- Free users can still SEE premium milestones as locked aspirations
+- Unlock detection must be deterministic and not duplicate unlocks
+- Keep logic independent from UI and storage
+
+Constraints:
+- No UI code
+- No storage calls
+- No analytics transport calls
+- No paywall trigger logic here
+
+Acceptance criteria:
+- Milestone config is data-driven
+- Unlock detection works for free vs premium
+- Next milestone logic works across tier boundaries
+- Tests cover exact threshold and no-duplicate unlock scenarios
+
+Tests (required):
+- free user unlocks 3/7/14/30
+- free user sees next premium milestone as locked target
+- premium user unlocks advanced milestones
+- detectNewUnlocks only returns newly crossed milestones
+- no duplicate unlocks on repeated evaluation
+
+Analytics hooks (comments only):
+- streak_milestone_reached
+
+Return:
+1) Milestone config + helper APIs
+2) Tier behavior summary (free vs premium)
+3) Tests
+```
+
+## Senior review checklist
+
+* Data-driven thresholds (not `if streak === 7` scattered)
+* Free vs premium logic is clear and future-safe
+* No UI leakage into domain layer
+
+---
+
+# Ticket 22 — E1.2 Milestones screen UI (free + premium states)
+
+## Goal
+
+Build the milestones screen with unlocked/current/locked states and premium teaser behavior.
+
+## Paste into Claude
+
+```text id="wp6n4f"
+Task: Implement the Milestones screen UI with free and premium milestone states.
+
+Files to create/edit:
+- app/(main)/milestones.tsx
+- src/ui/components/MilestoneBadge.tsx
+- src/ui/components/PremiumBadge.tsx
+- src/features/milestones/milestones.ts (read-only usage)
+- src/features/milestones/badgeUnlocks.ts (read-only usage)
+- src/features/premium/gating.ts (use if available; otherwise add TODO adapter)
+- tests/unit/milestonesScreenStates.test.ts
+- tests/integration/milestones-screen-flow.test.ts
+
+Requirements:
+
+1) Milestones screen content
+- Show milestone progression list/map (vertical list is fine for v1)
+- Milestone visual states:
+  - Unlocked
+  - Current target
+  - Locked (free)
+  - Locked premium (visible but premium-marked)
+- Show current streak summary at top
+- Show next milestone summary card
+
+2) Premium behavior
+- Premium milestones should be visible to free users as aspirational
+- Tapping a premium-locked milestone can trigger a soft paywall entry point (hook/callback)
+- Do not block viewing the screen itself
+
+3) UI tone
+- Calm, premium dark mode
+- No flashy clutter
+- Celebratory but minimal
+
+4) Componentization
+- MilestoneBadge handles status rendering
+- PremiumBadge can be a small label/chip (reusable)
+
+Constraints:
+- No business logic in UI (use helper functions)
+- No share functionality yet (next ticket)
+- No direct RevenueCat SDK calls in screen
+
+Acceptance criteria:
+- Screen renders correctly for free/premium states
+- Next milestone and current streak are clear
+- Premium milestones are visible and tasteful
+- UI state is driven by milestone/gating helpers
+
+Tests (required):
+- free state renders premium milestones locked
+- premium state renders advanced milestones available
+- current milestone highlighting works
+- premium milestone tap emits expected callback/hook
+
+Analytics events (hooks):
+- milestones_viewed
+- premium_feature_tapped (if premium milestone tapped)
+
+Return:
+1) Screen and components implemented
+2) State mapping approach
+3) Tests
+4) TODOs for share integration (next ticket)
+```
+
+## Senior review checklist
+
+* Premium upsell is aspirational, not aggressive
+* Current/next milestone clarity is obvious
+* No entitlement logic duplicated in UI
+
+---
+
+# Ticket 23 — E1.3 Shareable milestone cards + share sheet
+
+## Goal
+
+Generate milestone share content and open the OS share sheet.
+
+## Paste into Claude
+
+```text id="6w9xrd"
+Task: Add shareable milestone cards and share-sheet integration for unlocked milestones.
+
+Files to create/edit:
+- src/features/milestones/shareCard.ts
+- src/core/sharing/share.ts
+- app/(main)/milestones.tsx (wire share action)
+- tests/unit/shareCard.test.ts
+- tests/unit/shareAction.test.ts
+
+Requirements:
+
+1) shareCard.ts
+- Create a deterministic share payload builder for milestones
+- Output should include:
+  - title text
+  - subtitle text
+  - milestone days
+  - optional image generation hook (future)
+  - plain text fallback (required for v1)
+- No personal data by default
+- Use Unplugged tone (earned, calm, celebratory)
+
+2) src/core/sharing/share.ts
+- Wrap Expo Sharing APIs
+- Expose a clean function:
+  - shareMilestoneCard(payload)
+- Must handle:
+  - sharing available
+  - sharing unavailable (fallback / message result)
+  - errors gracefully
+
+3) Milestones screen integration
+- Add “Share” action for unlocked milestones only
+- Locked milestones should not show a share action
+
+Constraints:
+- No canvas/image generation complexity in this ticket (plain text/file fallback is okay)
+- No personal name in share content by default
+- No analytics transport calls directly here
+
+Acceptance criteria:
+- Unlocked milestones can be shared
+- Locked milestones cannot be shared
+- Sharing wrapper handles unavailable/error states cleanly
+- Payload generation is deterministic and testable
+
+Tests (required):
+- share payload generation for unlocked milestone
+- no personal data leakage by default
+- sharing unavailable fallback behavior
+- locked milestone share action suppressed
+
+Analytics events (hooks):
+- milestone_share_initiated
+- milestone_share_completed
+- milestone_share_failed
+
+Return:
+1) Share payload builder
+2) Share wrapper API
+3) Milestones screen wiring
+4) Tests
+```
+
+## Senior review checklist
+
+* No personal data in default share output
+* Sharing wrapper isolates Expo APIs cleanly
+* Locked milestones cannot be shared (no inconsistent UX)
+
+---
+
+# Ticket 24 — F1.1 Progressive Setup Engine (continuous, rule-based)
+
+## Goal
+
+Build the rule engine that continuously suggests the next best upgrade (never-ending onboarding).
+
+## Paste into Claude
+
+```text id="t8g4vu"
+Task: Implement the Progressive Setup Engine (continuous rule-based prompt selection).
+
+Files to create/edit:
+- src/features/progressiveSetup/contracts.ts (update if needed)
+- src/features/progressiveSetup/rulebook.ts
+- src/features/progressiveSetup/engine.ts
+- tests/unit/progressiveSetupEngine.test.ts
+
+Requirements:
+
+1) Rulebook (data-driven)
+- Define prompt rules as data objects (not nested if-else)
+- Rule inputs should support:
+  - daysSinceInstall
+  - streakCount
+  - missedCheckinsRecent
+  - notificationsEnabled
+  - remindersConfigured
+  - whySet
+  - widgetConfigured (future-ready boolean)
+  - focusSessionsCompleted
+  - entitlement status
+  - recentlyDismissedPromptIds
+  - lastMissedCheckinAt (for suppression)
+- Each rule should define:
+  - id
+  - priority
+  - audience (free/premium/all)
+  - condition function or condition key
+  - prompt payload (title/body/cta)
+  - snooze duration
+  - cooldown behavior
+
+2) engine.ts
+Implement:
+- evaluateNextProgressivePrompt(context)
+- snoozeProgressivePrompt(promptId, until)
+- dismissProgressivePrompt(promptId)
+- shouldSuppressProgressivePrompt(context)
+- one-prompt-per-session behavior
+
+3) Key product behavior
+- Never “ends” after Day 7
+- Only one prompt active at a time
+- No progressive prompt immediately after a “Not really” check-in (cool-off)
+- Must support free and premium-specific suggestions
+
+4) Example prompt categories (implement as rules)
+- Add reminder time
+- Refine your why
+- Try a 90-minute focus block
+- Add premium Vela widget (soft teaser)
+- Weekend-specific plan
+- Reflection category setup
+- Premium insights teaser (later-ready)
+
+Constraints:
+- No UI code
+- No storage implementation here (return state updates / intent models)
+- No paywall trigger calls here
+- Keep rules readable and maintainable
+
+Acceptance criteria:
+- Engine returns at most one prompt
+- Priorities and suppressions behave predictably
+- Rules are easy to extend without breaking old ones
+- Tests cover conflict resolution and cooldowns
+
+Tests (required):
+- one prompt max
+- higher-priority rule wins
+- post-miss suppression works
+- snooze suppresses until expiry
+- free vs premium prompt selection
+- no eligible rules returns null
+
+Analytics hooks (comments only):
+- progressive_prompt_shown
+- progressive_prompt_snoozed
+- progressive_prompt_dismissed
+- progressive_prompt_accepted
+
+Return:
+1) Rulebook and engine APIs
+2) Priority/suppression strategy
+3) Tests
+4) Notes for Home integration (next ticket)
+```
+
+## Senior review checklist
+
+* Rules are data-driven, not spaghetti
+* Suppression behavior is intentional (not naggy)
+* One-prompt-per-session guaranteed
+
+---
+
+# Ticket 25 — F1.2 Progressive prompt UI card + Home integration
+
+## Goal
+
+Render a single progressive prompt card on Home and wire accept/snooze/dismiss behavior.
+
+## Paste into Claude
+
+```text id="k3m7we"
+Task: Implement the Progressive Setup prompt UI card and Home integration.
+
+Files to create/edit:
+- src/ui/components/ProgressivePromptCard.tsx
+- app/(main)/home.tsx
+- src/features/progressiveSetup/engine.ts (integration only)
+- src/features/pledge/retroPrompt.ts (read-only priority integration)
+- tests/unit/progressivePromptCard.test.ts
+- tests/integration/home-progressive-prompt.test.ts
+
+Requirements:
+
+1) ProgressivePromptCard component
+- Accept props:
+  - title
+  - body
+  - ctaLabel
+  - onAccept
+  - onSnooze (optional)
+  - onDismiss (optional)
+  - premiumBadge (optional)
+- Must be compact and calm (not ad-like)
+- Must support premium teaser styling without aggressive sales tone
+
+2) Home integration
+- Query progressive engine for next prompt
+- Respect priority with other banners:
+  - Retro check-in prompt wins over progressive prompt
+- Show at most one banner/card in the prompt slot
+- Wire actions:
+  - Accept -> callback/hook route
+  - Snooze -> engine state update hook
+  - Dismiss -> engine state update hook
+
+3) Prompt routing/handlers (minimal)
+- For now, accept actions can route to:
+  - focus-block screen
+  - settings screen
+  - paywall teaser route
+  - why editor modal
+- Keep routing centralized (use routes helper)
+
+Constraints:
+- No progressive rule logic in UI
+- No direct storage writes in component
+- No paywall full-screen forced from generic prompts (only soft route hook)
+
+Acceptance criteria:
+- One prompt card max on Home
+- Retro prompt suppresses progressive prompt
+- Accept/snooze/dismiss actions are wired cleanly
+- Premium-related prompt is visually distinct but tasteful
+
+Tests (required):
+- card renders and callbacks fire
+- Home shows retro prompt instead of progressive when both exist
+- Home shows progressive prompt when eligible and no retro prompt
+- snooze/dismiss callbacks are invoked correctly
+
+Analytics events (hooks):
+- progressive_prompt_shown
+- progressive_prompt_accepted
+- progressive_prompt_snoozed
+- progressive_prompt_dismissed
+
+Return:
+1) Prompt card UI
+2) Home prompt-slot integration
+3) Tests
+4) Notes on where actual accept handlers should route
+```
+
+## Senior review checklist
+
+* Prompt card looks like guidance, not a popup ad
+* Retro > Progressive priority is respected
+* UI is not mutating rule state directly
+
+---
+
+# Ticket 26 — G1.1 Focus session engine + 90-minute presets
+
+## Goal
+
+Implement the Focus Block domain engine (pure logic), with 90 minutes as the recommended default.
+
+## Paste into Claude
+
+```text id="p5j2hn"
+Task: Implement the Focus Block domain logic (presets + session engine) for Unplugged.
+
+Files to create/edit:
+- src/features/focus/contracts.ts
+- src/features/focus/focusModes.ts
+- src/features/focus/sessionEngine.ts
+- tests/unit/focusSessionEngine.test.ts
+
+Requirements:
+
+1) focusModes.ts
+- Define focus presets as data:
+  - 90 min (recommended/default)
+  - 45 min
+  - 25 min
+- Include metadata:
+  - id
+  - label
+  - durationMinutes
+  - isRecommended
+  - tier ("free" | "premium") (future-ready; basic presets free)
+  - modeType ("time")
+- Add extension-friendly shape for future “words” mode (Stephen King mode later)
+
+2) sessionEngine.ts (pure logic)
+Implement:
+- createFocusSession(mode, startContext)
+- pauseFocusSession(session, context)
+- resumeFocusSession(session, context)
+- completeFocusSession(session, context)
+- cancelFocusSession(session, context)
+- recordFocusInterruption(session, context)
+- getFocusSessionStatus(session, context) (optional helper)
+
+3) Behavior
+- Explicit state transitions only (idle/active/paused/completed/cancelled)
+- Track interruptions count
+- No timer loops here (UI will handle ticking)
+- Keep session data serializable
+
+Constraints:
+- Pure domain logic only
+- No UI code
+- No notifications
+- No storage
+- No science copy here (that belongs in UI/copy layer)
+
+Acceptance criteria:
+- Presets are data-driven
+- Session transitions are explicit and validated
+- Invalid transitions return reason codes or safe no-ops
+- Tests cover core transitions and interruptions
+
+Tests (required):
+- create session with 90-min mode
+- pause/resume flow
+- complete flow
+- cancel flow
+- interruption increments count
+- invalid transition (complete cancelled session, etc.) handled safely
+
+Analytics hooks (comments only):
+- focus_block_started
+- focus_block_completed
+- focus_block_interrupted
+- focus_block_abandoned
+
+Return:
+1) Presets + engine API
+2) Transition rules summary
+3) Tests
+4) Notes for UI timer integration (next ticket)
+```
+
+## Senior review checklist
+
+* Pure engine only (no `setInterval`, no UI state)
+* 90-minute preset is default
+* Future words-based mode is accommodated cleanly
+
+---
+
+# Ticket 27 — G1.2 Focus Block screen UI + timer (science-safe copy)
+
+## Goal
+
+Build the Focus Block screen and timer interaction, with the user’s “why” visible and science-safe messaging.
+
+## Paste into Claude
+
+```text id="d9r4kb"
+Task: Implement the Focus Block screen UI and timer interaction (90-minute default, science-safe copy).
+
+Files to create/edit:
+- app/(main)/focus-block.tsx
+- src/ui/components/FocusTimer.tsx
+- src/ui/components/Vela.tsx (focus state rendering if needed)
+- src/features/focus/sessionEngine.ts (use existing)
+- src/features/focus/focusModes.ts (use existing)
+- src/features/focus/replacementIdeas.ts (create if missing)
+- src/core/constants/scienceFacts.ts (or use approved claims source module)
+- tests/unit/focusBlockScreenStates.test.ts
+- tests/integration/focus-block-flow.test.ts
+
+Requirements:
+
+1) Focus Block screen
+- Show preset selection (90 min preselected/recommended)
+- Show user’s Why/Vision before starting session
+- Primary CTA:
+  - Start Focus Block
+  - Pause / Resume / End depending on session state
+- Show Vela in a calm “guarding” state
+- Include one small science-safe fact line (approved wording only)
+
+2) Timer behavior (UI layer)
+- Basic countdown timer (foreground UI timer is fine for v1)
+- Must integrate with sessionEngine transitions
+- If app goes background, recover state from timestamps (do not rely only on in-memory timer)
+- No fake app-blocking claims
+
+3) Interruption UX
+- Provide a lightweight “I got distracted” action (manual)
+- Increment interruption count through session engine
+- End screen summary:
+  - completed?
+  - duration
+  - interruptions
+  - encouraging copy
+
+4) replacementIdeas.ts
+- Small list of replacement actions (walk, water, breathe, notes, etc.)
+- Used for future prompts; optional small section in UI
+
+Constraints:
+- Use only approved science wording (no exact guarantees)
+- No premium gating in this ticket (advanced focus modes later)
+- No Screen Time API references/claims
+- No hard app blocking/overlay claims
+
+Acceptance criteria:
+- 90-minute session can start, pause, resume, complete
+- Timer recovers from background/resume using timestamps
+- Why is visible before start
+- Science fact line is compliant
+- UI remains calm and minimal
+
+Tests (required):
+- screen state transitions (idle/active/paused/completed)
+- timer display updates from mocked time context
+- interruption action increments count via engine
+- approved science fact source is used (no hardcoded risky copy)
+
+Analytics events (hooks):
+- focus_block_started
+- focus_block_completed
+- focus_block_interrupted
+- focus_block_abandoned
+
+Return:
+1) Focus screen + timer UI
+2) Session engine integration
+3) Tests
+4) Science copy source used (file + key names)
+```
+
+## Senior review checklist
+
+* No fake “we block your apps” language
+* Timer recovery is timestamp-based (important)
+* Science copy is sourced from approved constants only
+
+---
+
+# Ticket 28 — H1.1 Analytics event catalog + typed payloads
+
+## Goal
+
+Create the canonical analytics event definitions and payload types (single source of truth).
+
+## Paste into Claude
+
+```text id="v7m3qe"
+Task: Implement the canonical analytics event catalog and typed payload schemas for Unplugged.
+
+Files to create/edit:
+- src/types/analytics.ts
+- src/core/analytics/events.ts
+- docs/event-taxonomy.md (fill in concrete events)
+- tests/unit/analyticsEvents.test.ts
+
+Requirements:
+
+1) src/types/analytics.ts
+- Define analytics event payload types (mapped type or discriminated union)
+- Keep schemas practical and strict
+- Include common metadata fields where appropriate (but not duplicated everywhere)
+
+2) src/core/analytics/events.ts
+- Export canonical event name constants (single source of truth)
+- Export typed helpers:
+  - createAnalyticsEvent(...)
+  - validateAnalyticsPayload(...) (runtime-light validation okay)
+- UI code should never use raw event strings outside this file
+
+3) docs/event-taxonomy.md
+- Populate full event list with sections:
+  - Onboarding
+  - Core loop (pledge/check-in/streak)
+  - Milestones/share
+  - Progressive setup
+  - Focus blocks
+  - Premium/paywall
+  - Widgets
+  - Settings/privacy
+  - Internal transport/flush (if tracked)
+- For each event include:
+  - name
+  - trigger moment
+  - payload keys
+  - purpose
+
+4) Minimum event set to include
+- app_opened
+- onboarding_step_viewed
+- onboarding_completed
+- why_created / why_updated
+- pledge_taken
+- evening_checkin_submitted
+- streak_updated
+- retro_checkin_prompt_shown
+- milestones_viewed
+- milestone_share_initiated
+- progressive_prompt_shown / accepted / snoozed / dismissed
+- focus_block_started / completed / interrupted
+- paywall_shown / closed
+- trial_started
+- purchase_completed / failed / restored
+- widget_opened / widget_unlock_viewed / widget_payload_updated
+- settings_viewed / settings_updated
+- analytics_opt_in_changed
+- feedback_submitted
+
+Constraints:
+- No network transport yet
+- No tracker queue logic yet
+- No ad hoc event names outside catalog
+- Keep payloads privacy-safe (no PII fields beyond anonymous_id added later by tracker)
+
+Acceptance criteria:
+- Event names centralized and typed
+- Payload validation exists (runtime-light is fine)
+- docs/event-taxonomy.md matches code
+- Tests cover known/unknown event payload behavior
+
+Tests (required):
+- valid payload passes for key events
+- invalid payload fails (missing required field)
+- unknown event name rejected
+- event taxonomy docs and code consistency check (basic, if feasible)
+
+Return:
+1) Event catalog and type design
+2) Docs taxonomy summary
+3) Tests
+4) Notes for tracker integration (next ticket)
+```
+
+## Senior review checklist
+
+* No raw event strings scattered anywhere else
+* Payloads are strict enough to be useful
+* Event taxonomy doc is actually maintained (not empty)
+
+---
+
+# Ticket 29 — H1.2 Analytics tracker + local queue (consent-aware)
+
+## Goal
+
+Implement the analytics tracker and local persistent queue with consent handling.
+
+## Paste into Claude
+
+```text id="b4n8ty"
+Task: Build the analytics tracker and local persistent queue with consent-aware behavior.
+
+Files to create/edit:
+- src/core/analytics/tracker.ts
+- src/core/analytics/queue.ts
+- src/core/analytics/events.ts (wire helpers only)
+- src/core/storage/keys.ts (if queue keys need additions)
+- src/core/storage/storage.ts (use existing wrapper)
+- src/features/settings/privacy.ts (if analytics consent helper is needed)
+- tests/unit/analyticsQueue.test.ts
+- tests/unit/analyticsTracker.test.ts
+
+Requirements:
+
+1) queue.ts
+Implement a persistent queue stored locally:
+- enqueueAnalyticsEvent(event)
+- getQueuedAnalyticsEvents()
+- markEventsSent(eventIds)
+- markEventsFailed(eventIds, error?)
+- pruneQueue(maxAge/maxCount)
+- queue items should include:
+  - local queue ID
+  - event payload
+  - retryCount
+  - queuedAtISO
+  - lastError? (optional)
+
+2) tracker.ts
+Implement:
+- trackEvent(eventName, payload, context?)
+- setAnalyticsConsent(enabled)
+- getAnalyticsConsent()
+- attach common metadata:
+  - anonymous_id (from local profile/install state)
+  - session_id
+  - app version (if available)
+  - timestamp
+- If analytics disabled:
+  - no-op for tracking (or optionally allow essential internal events only if explicitly designed; default no-op)
+
+3) Consent behavior
+- Respect analytics opt-in toggle
+- No silent tracking before consent if your product policy says opt-in only
+- Keep behavior explicit and documented
+
+4) Integration design
+- tracker should not know Supabase details
+- tracker writes only to queue
+- transport flush comes next ticket
+
+Constraints:
+- No network calls in this ticket
+- No direct screen/UI logic
+- Use canonical events only from events.ts
+- No PII added
+
+Acceptance criteria:
+- Tracker validates events and queues them when consent is enabled
+- Tracker no-ops cleanly when consent disabled
+- Queue persists across app restarts
+- Retry metadata is preserved for future transport
+
+Tests (required):
+- trackEvent queues valid event
+- invalid payload rejected
+- consent disabled -> no queue insert
+- mark sent removes/updates queued items
+- queue prune works by size/count
+- anonymous/session metadata attaches correctly
+
+Analytics events:
+- This is the analytics module itself (no recursion events by default)
+
+Return:
+1) Tracker API
+2) Queue data model
+3) Consent behavior summary
+4) Tests
+5) Transport integration hooks (next ticket)
+```
+
+## Senior review checklist
+
+* Tracker does not call network directly
+* Consent behavior is explicit (not accidental)
+* Common metadata is attached centrally, not by screens
+
+---
+
+# Ticket 30 — H2.1 Supabase analytics transport (insert-only) + feedback transport
+
+## Goal
+
+Implement Supabase transport for analytics queue flushing and feedback submission (insert-only, RLS-safe).
+
+## Paste into Claude
+
+```text id="n6p2zh"
+Task: Implement the Supabase transport for analytics queue flushing and feedback inserts (insert-only, client-safe).
+
+Files to create/edit:
+- src/core/supabase/client.ts
+- src/core/analytics/supabaseTransport.ts
+- src/core/settings/feedback.ts
+- src/core/analytics/queue.ts (integration helpers if needed)
+- src/core/analytics/tracker.ts (flush hook points only)
+- tests/integration/supabaseTransport.test.ts
+- tests/unit/feedbackTransport.test.ts
+
+Requirements:
+
+1) src/core/supabase/client.ts
+- Create a minimal Supabase client wrapper using public anon/publishable key only
+- Read config from environment/app config
+- Export a safe getter:
+  - getSupabaseClient()
+- Handle missing config gracefully (return null or typed error)
+
+2) src/core/analytics/supabaseTransport.ts
+Implement:
+- flushAnalyticsQueueToSupabase(options?)
+- sendAnalyticsBatch(events)
+Behavior:
+- Read queued events from queue module
+- Batch insert into `events` table
+- On success -> mark sent
+- On failure -> mark failed with retry metadata
+- Support partial failure handling if feasible (document behavior)
+- Never read from events table (insert-only client behavior)
+
+3) src/core/settings/feedback.ts
+Implement:
+- submitFeedback({ category, message, appVersion? })
+Behavior:
+- Insert into `feedback` table
+- Require non-empty message
+- Return typed success/error result
+- No PII required
+
+4) Error handling
+- No crashes if Supabase config missing or offline
+- Return structured results for caller/UI
+- Keep logs safe (no secrets)
+
+Constraints:
+- Never use service_role key in client code
+- No SELECT from analytics tables
+- No UI code
+- No automatic flush scheduling in this ticket (that comes later)
+- Respect analytics consent (transport should not flush if tracker/queue policy says disabled and queue empty)
+
+Acceptance criteria:
+- Analytics queued events can be flushed to Supabase events table
+- Feedback can be submitted to feedback table
+- Missing config/offline cases fail gracefully
+- Queue sent/failed state updates correctly
+
+Tests (required):
+- successful analytics batch flush (mock Supabase)
+- failed analytics batch marks retries
+- missing config returns safe error
+- feedback validation rejects empty messages
+- feedback success path inserts correctly
+
+Analytics/internal hooks (optional, do not recurse infinitely):
+- analytics_flush_succeeded
+- analytics_flush_failed
+(If implemented, ensure they do not enqueue themselves recursively)
+
+Return:
+1) Supabase client wrapper
+2) Analytics transport implementation
+3) Feedback transport implementation
+4) Tests
+5) Notes for next ticket (background flush scheduling)
+```
+
+## Senior review checklist
+
+* No service key anywhere in app code (critical)
+* Insert-only behavior respected
+* Transport returns structured errors (no silent failures)
+
+---
+
+# Recommended execution order for Tickets 21–30
+
+Do them in this order:
+
+1. **21** Milestone engine
+2. **22** Milestones screen UI
+3. **23** Shareable milestone cards
+4. **24** Progressive Setup engine
+5. **25** Progressive prompt UI + Home integration
+6. **26** Focus session engine
+7. **27** Focus Block screen + timer
+8. **28** Analytics event catalog
+9. **29** Analytics tracker + queue
+10. **30** Supabase transport
+
+This order keeps:
+
+* domain logic before UI,
+* analytics schema before tracking,
+* queue before transport.
+
+---
+
+# Senior-dev watchouts for this batch
+
+The risky tickets in this set are:
+
+## Ticket 24 (Progressive Setup engine)
+
+AI may accidentally create hardcoded/fragile rules.
+**Reject** if it turns into nested `if/else` spaghetti.
+
+## Ticket 27 (Focus timer)
+
+AI often builds timers that break on backgrounding.
+**Reject** if it relies only on `setInterval` and not timestamp recovery.
+
+## Ticket 28/29 (Analytics)
+
+AI may scatter raw event names or make payloads too loose.
+**Reject** if event strings appear outside the analytics catalog.
+
+## Ticket 30 (Supabase transport)
+
+AI may accidentally write read queries or misuse keys.
+**Reject immediately** if `service_role` or read access appears.
+
+---
+
+Perfect — here’s the **next 10 ready-to-paste prompts (Tickets 31–40)**, continuing in the same senior-dev format.
+
+These cover exactly what you asked for:
+
+* **background analytics flush scheduling**
+* **RevenueCat entitlement layer**
+* **premium gating helpers**
+* **paywall trigger engine**
+* **paywall screen (widget-first premium messaging)**
+* **widget payload bridge (JS side)**
+* **iOS App Group bridge prep**
+* plus the **native WidgetKit extension setup + data read + widget UI**
+
+Use the **same bootstrap header** before each ticket prompt.
+
+---
+
+# Ticket 31 — H2.2 Background analytics flush scheduling (app lifecycle)
+
+## Goal
+
+Flush the local analytics queue safely on app open/foreground without blocking UI.
+
+## Paste into Claude
+
+```text id="t1n8qm"
+Task: Integrate background-safe analytics queue flushing on app lifecycle events (app open / foreground) with throttling.
+
+Files to create/edit:
+- src/core/analytics/flushScheduler.ts
+- app/_layout.tsx (or app root lifecycle wiring only)
+- src/core/analytics/supabaseTransport.ts (integration hooks only)
+- src/core/analytics/tracker.ts (if needed for metadata access)
+- tests/unit/analyticsFlushScheduler.test.ts
+- tests/integration/analytics-flush-lifecycle.test.ts
+
+Requirements:
+
+1) flushScheduler.ts
+Implement:
+- scheduleAnalyticsFlush(reason)
+- shouldFlushNow(context)
+- markFlushAttempt(result)
+- maybeFlushAnalyticsQueue(reason)
+- throttle window (configurable, e.g. 60s or 120s)
+
+2) Lifecycle integration
+- Trigger flush on:
+  - app startup / app root mount
+  - app foreground resume
+- Do NOT block UI rendering
+- Flush should be fire-and-forget with safe result handling
+
+3) Behavior constraints
+- If offline / Supabase unavailable:
+  - fail gracefully
+  - keep queue intact
+- Throttle repeated flush attempts
+- Avoid concurrent flush overlap (lock/mutex guard)
+
+4) Logging
+- Minimal logs in development only
+- No noisy console output in production
+
+Constraints:
+- No UI code beyond root lifecycle wiring
+- No direct Supabase calls from app root (must go through flushScheduler -> transport)
+- No recursive analytics event generation on flush errors
+
+Acceptance criteria:
+- Flush attempts happen on app open and foreground
+- Flushes are throttled and not duplicated
+- UI does not wait for flush
+- Offline/missing config does not crash
+
+Tests (required):
+- throttling behavior
+- lifecycle trigger calls maybeFlushAnalyticsQueue
+- concurrent flush attempts are prevented
+- offline transport failure leaves queue intact
+
+Analytics/internal hooks (optional, non-recursive):
+- analytics_flush_attempted
+- analytics_flush_succeeded
+- analytics_flush_failed
+
+Return:
+1) Flush scheduler API
+2) Lifecycle wiring summary
+3) Tests
+4) Throttle/lock strategy used
+```
+
+## Senior review checklist
+
+* No blocking UI on launch
+* No flush spam on repeated foreground events
+* Concurrent flush lock exists
+
+---
+
+# Ticket 32 — I1.1 RevenueCat entitlement service (single source of truth)
+
+## Goal
+
+Build a clean premium entitlement layer so the app never reads RevenueCat directly in UI.
+
+## Paste into Claude
+
+```text id="q4v2lc"
+Task: Build the RevenueCat entitlement service as the single source of truth for premium access.
+
+Files to create/edit:
+- src/core/revenuecat/client.ts
+- src/core/revenuecat/entitlements.ts
+- src/core/revenuecat/customerInfoSync.ts
+- src/types/premium.ts (update if needed)
+- src/core/storage/keys.ts (premium cache key if needed)
+- src/core/storage/storage.ts (use wrapper only)
+- tests/unit/revenuecatEntitlements.test.ts
+
+Requirements:
+
+1) client.ts
+- Wrap RevenueCat SDK initialization and access
+- Read config from env/app config
+- Export a minimal client accessor (no UI-facing SDK exposure)
+- Handle missing config safely (typed error/null)
+
+2) entitlements.ts
+Implement:
+- getPremiumEntitlementSnapshot()
+- refreshPremiumEntitlementSnapshot()
+- mapCustomerInfoToEntitlementSnapshot(customerInfo)
+- getCachedPremiumSnapshot()
+- cachePremiumSnapshot(snapshot)
+
+Normalize app-level entitlement status:
+- "free"
+- "trial"
+- "active"
+- "expired"
+- "unknown" (optional startup fallback)
+
+Snapshot shape should include:
+- status
+- isPremiumUnlocked
+- source ("cache" | "network")
+- updatedAtISO
+- productIdentifier? (optional)
+- willRenew? (optional if available)
+
+3) customerInfoSync.ts
+- Helpers for safe CustomerInfo refresh and mapping
+- No UI logic
+
+4) Behavior
+- Trial counts as premium unlocked
+- Cache last known entitlement locally for faster app startup
+- UI should never import RevenueCat SDK directly
+
+Constraints:
+- No paywall UI in this ticket
+- No purchase logic in this ticket
+- No direct gating logic here (next ticket)
+- No analytics transport calls
+
+Acceptance criteria:
+- RevenueCat is wrapped behind app services
+- Entitlement status is normalized and cached
+- Missing config / SDK errors fail safely
+- Tests cover mapping of mocked CustomerInfo objects
+
+Tests (required):
+- active subscription -> active/unlocked
+- trial -> trial/unlocked
+- expired -> expired/locked
+- missing customer info -> free/unknown fallback
+- cache fallback when network refresh fails
+
+Analytics hooks (comments only):
+- premium_status_refreshed
+- premium_status_refresh_failed
+
+Return:
+1) Entitlement service API
+2) Status normalization rules
+3) Cache strategy
+4) Tests
+```
+
+## Senior review checklist
+
+* UI can’t import RevenueCat SDK directly
+* Trial correctly maps to premium unlocked
+* Cached snapshot fallback works
+
+---
+
+# Ticket 33 — I1.2 Premium gating helpers (centralized feature access)
+
+## Goal
+
+Centralize all premium feature gating so `isPremium` checks don’t spread everywhere.
+
+## Paste into Claude
+
+```text id="y5c9de"
+Task: Implement centralized premium gating helpers for Unplugged features.
+
+Files to create/edit:
+- src/features/premium/gating.ts
+- src/features/premium/contracts.ts (update if needed)
+- src/types/premium.ts (read-only usage)
+- tests/unit/premiumGating.test.ts
+
+Requirements:
+
+1) gating.ts
+Implement pure helpers:
+- canUseWidgets(entitlementSnapshot)
+- canUseAdvancedMilestones(entitlementSnapshot)
+- canUseAdvancedFocusModes(entitlementSnapshot)
+- canUseInsights(entitlementSnapshot)
+- canUsePremiumWhyTemplates(entitlementSnapshot)
+- isPremiumUnlocked(entitlementSnapshot)
+- getFeatureGateState(featureKey, entitlementSnapshot)
+
+2) Feature gate result model
+Return structured object, not boolean only:
+- allowed: boolean
+- reason: "free" | "trial" | "active" | "expired" | "unknown"
+- upgradeHint?: string key (for UI copy)
+- sourceStatus?: entitlement status
+
+3) Behavior
+- "trial" and "active" both allow premium features
+- "expired" does not allow
+- "unknown" should default to conservative behavior (usually locked) but be explicit
+
+4) Extensibility
+- Add a typed feature key union for current and future premium features
+- Keep data-driven mapping where practical
+
+Constraints:
+- No UI code
+- No RevenueCat SDK usage here (only entitlement snapshots)
+- No paywall trigger logic here
+
+Acceptance criteria:
+- All premium gates are centralized
+- Gate results are structured and testable
+- Trial behavior is correct
+- Future features can be added easily
+
+Tests (required):
+- active allows all premium features
+- trial allows all premium features
+- free blocks premium features
+- expired blocks premium features
+- unknown returns conservative structured result
+- getFeatureGateState handles all supported feature keys
+
+Analytics hooks:
+- none (gate layer only)
+
+Return:
+1) Gating helper API
+2) Feature key map
+3) Tests
+4) Notes on how screens should consume gate results
+```
+
+## Senior review checklist
+
+* No scattered booleans-only gating
+* Unknown status behavior is explicit
+* No RevenueCat imports in feature/UI code
+
+---
+
+# Ticket 34 — I2.1 Paywall trigger engine (timing + suppression rules)
+
+## Goal
+
+Build the decision engine for when to show the paywall (never in onboarding, never at bad moments).
+
+## Paste into Claude
+
+```text id="m8f3jr"
+Task: Implement the Paywall Trigger Engine (pure decision logic) with timing and suppression rules.
+
+Files to create/edit:
+- src/features/premium/paywallTriggers.ts
+- src/features/premium/trialExperiment.ts (optional small config helper)
+- src/features/premium/contracts.ts (update if needed)
+- tests/unit/paywallTriggers.test.ts
+
+Requirements:
+
+1) paywallTriggers.ts
+Implement pure decision helpers:
+- evaluatePaywallTrigger(context)
+- shouldSuppressPaywall(context)
+- recordPaywallDismissalState(...) (return patch model only)
+- getPaywallCooldownUntil(...)
+- getPaywallTriggerReason(...)
+
+2) Context inputs (minimum)
+- entitlement snapshot
+- onboardingCompleted
+- firstSuccessfulCheckinAt?
+- daysSinceInstall
+- lastCheckinOutcome ("yes" | "no" | none)
+- lastPaywallShownAt?
+- lastPaywallDismissedAt?
+- currentEligiblePremiumFeatureTap? (e.g. "widgets")
+- currentScreen
+- retroPromptVisible?
+- progressivePromptVisible?
+- activeTrialStarted? (if known)
+
+3) Trigger rules (v1)
+- Never show in onboarding
+- Eligible after:
+  - first successful evening check-in (primary)
+  - OR Day 3 active user fallback
+  - OR user taps premium feature (widgets / insights / advanced milestones)
+- Suppress if:
+  - user just had a miss check-in ("Not really") in same session
+  - retro check-in prompt is active
+  - paywall cooldown active after dismiss
+  - already premium/trial active
+
+4) Output model
+Return structured result:
+- shouldShow: boolean
+- reasonCode (e.g. "first_checkin_success", "day3_fallback", "premium_feature_tap", "suppressed_cooldown")
+- placementHint (modal/fullscreen/soft route)
+- featureContext? (for premium-feature-tap flows)
+
+Constraints:
+- Pure logic only (no navigation/UI)
+- No RevenueCat SDK calls
+- No storage calls (return decision only)
+- No analytics transport calls
+
+Acceptance criteria:
+- Trigger timing is deterministic and testable
+- Bad timing suppressions work
+- Premium users/trial users never get paywall triggers
+- Reason codes are explicit for analytics and UX tuning
+
+Tests (required):
+- first successful check-in -> eligible
+- day 3 active fallback -> eligible
+- premium feature tap -> eligible
+- suppressed after miss check-in
+- suppressed by cooldown
+- suppressed when retro prompt visible
+- suppressed when premium already unlocked
+
+Analytics hooks (comments only):
+- paywall_trigger_eligible
+- paywall_trigger_suppressed
+
+Return:
+1) Trigger engine API
+2) Trigger/suppression matrix summary
+3) Tests
+4) Notes for paywall screen integration (next ticket)
+```
+
+## Senior review checklist
+
+* No onboarding paywall (hard rule)
+* Suppression after “Not really” exists
+* Trigger reasons are explicit and useful
+
+---
+
+# Ticket 35 — I2.2 Paywall screen + RevenueCat purchase flow (widget-first premium messaging)
+
+## Goal
+
+Build the paywall screen with clean purchase/restore flow, “continue free,” and widget-first premium positioning.
+
+## Paste into Claude
+
+```text id="r2k6nf"
+Task: Implement the Unplugged paywall screen and RevenueCat purchase/restore flow (widget-first premium messaging).
+
+Files to create/edit:
+- app/paywall.tsx
+- src/core/revenuecat/paywall.ts
+- src/core/revenuecat/entitlements.ts (integration only)
+- src/features/premium/gating.ts (read-only usage if needed)
+- src/ui/components/PaywallPlanCard.tsx
+- src/ui/components/PaywallFeatureList.tsx
+- src/ui/components/CTAButton.tsx
+- src/core/navigation/routes.ts (if paywall route helpers needed)
+- tests/integration/paywall-flow.test.ts
+- tests/unit/paywallScreenStates.test.ts
+
+Requirements:
+
+1) Paywall UI content
+- Premium headline focused on value (not fear)
+- Hero premium feature emphasis:
+  - Vela Vision Widgets (premium-only)
+- Supporting premium features (v1):
+  - advanced milestones/artwork
+  - deeper insights
+  - premium focus modes / personalization (if already implemented)
+- Plans:
+  - Yearly (with 7-day trial badge)
+  - Monthly (no trial)
+- Must include:
+  - visible Close / Continue Free
+  - visible Restore Purchases
+  - legal subscription disclosure text (compact but compliant)
+
+2) paywall.ts service (RevenueCat wrapper)
+Implement helpers:
+- getPaywallOfferings()
+- purchasePackage(packageId or packageRef)
+- restorePurchases()
+- mapPurchaseResult(...)
+- Handle errors gracefully
+
+3) Purchase behavior
+- Trial on yearly should map to premium unlocked (via entitlement refresh)
+- On purchase success:
+  - refresh entitlements
+  - return success result
+- On cancel/failure:
+  - no crash
+  - clear user feedback hook
+
+4) UX behavior
+- “Continue free” must always work
+- No fake countdown timers or manipulative urgency
+- No forced hold-to-commit screen in this ticket (keep simple and compliant)
+
+Constraints:
+- No paywall triggers here (trigger engine already handles timing)
+- No direct RevenueCat SDK calls from UI (use service wrappers)
+- No hidden close button
+
+Acceptance criteria:
+- Offerings load and render
+- Purchase and restore flows work with mocked RevenueCat
+- Continue free path works
+- Paywall highlights widgets as hero premium feature
+- Errors and unavailable offerings handled gracefully
+
+Tests (required):
+- offerings available render
+- offerings unavailable fallback state
+- purchase success flow
+- purchase cancellation/failure flow
+- restore success/failure flow
+- continue free closes/navigates correctly
+
+Analytics events (hooks):
+- paywall_shown
+- paywall_closed
+- trial_started
+- purchase_completed
+- purchase_failed
+- purchase_restored
+
+Return:
+1) Paywall screen + components
+2) RevenueCat paywall service API
+3) Tests
+4) Copy/plan assumptions documented
+```
+
+## Senior review checklist
+
+* “Continue free” is obvious (critical)
+* Widget premium value is clear
+* No manipulative countdowns / fake urgency
+
+---
+
+# Ticket 36 — J1.1 Widget payload schema + snapshot builder (JS side)
+
+## Goal
+
+Define the widget payload format and generate snapshots from app state (before native widget UI).
+
+## Paste into Claude
+
+```text id="u9d1vx"
+Task: Implement the widget payload schema and JS-side snapshot builder for Unplugged widgets.
+
+Files to create/edit:
+- src/types/widget.ts (update if needed)
+- src/core/widget/widgetPayload.ts
+- src/core/widget/widgetPremiumState.ts
+- src/core/widget/widgetPayloadValidation.ts (optional)
+- tests/unit/widgetPayload.test.ts
+
+Requirements:
+
+1) Widget payload schema (v1)
+Define a versioned payload shape suitable for WidgetKit shared storage:
+- version (e.g. 1)
+- updatedAtISO
+- premiumUnlocked (boolean)
+- streakCount
+- velaState ("idle" | "lit" | "steady" | "dim" etc., app-defined)
+- whyShort? (widget-safe short text)
+- pledgedToday (boolean)
+- nextMilestoneDays?
+- currentPhaseLabel? (optional short label)
+- deepLinkHint? (optional route key)
+
+2) widgetPayload.ts
+Implement:
+- buildWidgetPayloadSnapshot(context)
+- getWidgetSafeWhyShort(text)
+- getWidgetVelaStateFromAppState(...)
+- buildLockedWidgetPayloadTeaser(...) (for free users)
+- serializeWidgetPayload(payload)
+
+3) Text safety
+- Enforce widget-safe text lengths (hard limits)
+- Strip/normalize line breaks if needed
+- Provide graceful fallback when whyShort missing
+
+4) Premium behavior
+- Payload should represent free and premium states
+- Free users can get a locked teaser payload (for locked widget UI)
+- Do not do gating logic here beyond reading a boolean/entitlement snapshot
+
+Constraints:
+- No native bridge code yet
+- No storage writes here (payload builder only)
+- No WidgetKit UI code
+- No RevenueCat SDK usage
+
+Acceptance criteria:
+- Payload is versioned and deterministic
+- Text is widget-safe
+- Free and premium payload variants are supported
+- Unit tests cover edge cases and truncation
+
+Tests (required):
+- premium payload generation
+- free/locked teaser payload generation
+- whyShort truncation/normalization
+- missing data fallback behavior
+- payload serialization roundtrip
+
+Analytics hooks (comments only):
+- widget_payload_updated (emitted by caller, not payload builder)
+
+Return:
+1) Payload schema and builder API
+2) Text length/truncation rules
+3) Tests
+4) Notes for bridge write integration (next ticket)
+```
+
+## Senior review checklist
+
+* Payload is versioned (important for future migrations)
+* Text truncation limits are explicit
+* No native/bridge logic leaked in
+
+---
+
+# Ticket 37 — J1.2 App Group JS→native bridge (widget payload write)
+
+## Goal
+
+Create the JS→native bridge to write the widget payload into App Group shared storage.
+
+## Paste into Claude
+
+```text id="w3p8as"
+Task: Implement the JS->native widget bridge to write widget payload snapshots into App Group shared storage (iOS only).
+
+Files to create/edit:
+- src/core/widget/widgetBridge.ts
+- src/core/widget/widgetPayload.ts (integration only)
+- plugins/withAppGroups.ts (config plugin or helper)
+- native/ios-bridge/WidgetBridgeModule.swift (source template if using Expo Modules)
+- src/types/widget.ts (if bridge result types needed)
+- tests/unit/widgetBridge.test.ts
+
+Requirements:
+
+1) widgetBridge.ts (JS layer)
+Implement:
+- writeWidgetPayloadSnapshot(payload)
+- clearWidgetPayloadSnapshot()
+- isWidgetBridgeAvailable()
+- Safe behavior:
+  - on iOS with native bridge -> write to App Group
+  - on non-iOS -> no-op result
+  - on missing native bridge -> structured error result, no crash
+
+2) Native bridge (Swift)
+- Minimal API only:
+  - write shared string/blob payload to App Group UserDefaults or file
+  - clear payload
+- No widget UI here
+- No business logic
+- Return success/failure results to JS
+
+3) App Group config helper/plugin
+- Centralize App Group identifier config (e.g. from app config/env)
+- Do not hardcode in multiple places
+- Prepare for WidgetKit extension to use same identifier
+
+4) Serialization
+- JS side writes serialized payload string from widgetPayload builder
+- Native side should not parse business payload yet (just store)
+
+Constraints:
+- iOS only native behavior; no crashes on Android/web
+- No WidgetKit extension target setup yet (next ticket)
+- Keep native module minimal and stable
+- No direct UI usage in this ticket
+
+Acceptance criteria:
+- JS can write serialized payload through native bridge on iOS
+- Non-iOS returns safe no-op
+- App Group identifier is centralized
+- Unit tests cover JS bridge behavior and fallback paths
+
+Tests (required):
+- JS write success path (mock native module)
+- JS missing native module -> structured error
+- non-iOS no-op behavior
+- clear payload path
+- payload serialization handoff verification
+
+Analytics hooks (comments only):
+- widget_payload_updated
+- widget_bridge_error (internal)
+
+Return:
+1) JS bridge API
+2) Native bridge API (Swift)
+3) App Group config strategy
+4) Tests
+5) Manual QA steps for iOS bridge smoke test
+```
+
+## Senior review checklist
+
+* Native bridge is tiny and focused (good)
+* Non-iOS behavior is safe no-op
+* App Group identifier isn’t hardcoded everywhere
+
+---
+
+# Ticket 38 — J2.1 WidgetKit target + App Group entitlements (Expo prebuild-safe)
+
+## Goal
+
+Set up the native WidgetKit extension target and App Group entitlements in a way that survives Expo prebuild.
+
+## Paste into Claude
+
+```text id="x6l5pt"
+Task: Add the iOS WidgetKit extension target and App Group entitlements using a prebuild-safe config/plugin approach.
+
+Files to create/edit:
+- plugins/withUnpluggedWidget.ts
+- plugins/withAppGroups.ts (extend if needed)
+- native/widget-extension-template/UnpluggedWidget.swift
+- native/widget-extension-template/Info.plist (template if applicable)
+- native/widget-extension-template/Entitlements.plist (template if applicable)
+- app.config.ts (plugin wiring/config)
+- docs/registry.md (optional note update for WidgetKit integration)
+- tests/unit/widgetPluginConfig.test.ts (if feasible for config helpers)
+
+Requirements:
+
+1) Config plugin approach
+- Add a plugin (or extend existing) that:
+  - creates Widget extension target during prebuild (or copies template into iOS project)
+  - applies App Group entitlements to app + widget
+  - sets required WidgetKit/extension plist values
+- Must be resilient to Expo prebuild regeneration
+
+2) Template files
+- Keep source-controlled widget template files under native/widget-extension-template/
+- Do not rely on manual Xcode-only changes that are lost on regen
+- Keep template minimal (placeholder widget code okay in this ticket)
+
+3) App Group identifier
+- Reuse centralized App Group config
+- Ensure app target and widget target use same identifier
+
+4) Build expectations
+- `expo prebuild` should produce an iOS project with a widget target that compiles
+- Full widget UI/data reading not required yet (next tickets)
+
+Constraints:
+- No widget UI polish yet
+- No payload parsing yet
+- Avoid hand-editing generated ios/ files unless plugin cannot do it (document any exceptions)
+- Keep changes documented
+
+Acceptance criteria:
+- Plugin/config code exists and is wired in app.config.ts
+- Widget target template is source-controlled
+- App Group entitlements applied to both targets
+- Prebuild instructions are documented
+
+Tests / validation:
+- If automated plugin tests feasible, add basic config tests
+- Add a manual validation checklist:
+  - run expo prebuild
+  - open Xcode
+  - verify widget target exists
+  - verify App Group entitlements
+  - verify build compiles
+
+Analytics hooks:
+- none
+
+Return:
+1) Plugin and template files
+2) App Group entitlement wiring summary
+3) Prebuild/build validation steps
+4) Known limitations or manual steps (if any)
+```
+
+## Senior review checklist
+
+* Prebuild-safe approach (critical)
+* App + widget share same App Group ID
+* No hidden manual-only Xcode steps without docs
+
+---
+
+# Ticket 39 — J2.2 Widget data reader + timeline provider (Swift)
+
+## Goal
+
+Read the shared payload from App Group storage in the widget extension and build timeline entries safely.
+
+## Paste into Claude
+
+```text id="z4q7bn"
+Task: Implement WidgetKit shared payload reading and timeline generation in the widget extension (Swift).
+
+Files to create/edit:
+- native/widget-extension-template/AppGroupReader.swift
+- native/widget-extension-template/SharedPayload.swift
+- native/widget-extension-template/TimelineProvider.swift
+- native/widget-extension-template/UnpluggedWidget.swift (integration only)
+- docs/registry.md (optional note update)
+- (Optional) native/widget-extension-template/Tests/* if unit tests are set up; otherwise manual QA checklist only
+
+Requirements:
+
+1) SharedPayload.swift
+- Define a lightweight Swift model matching WidgetPayload v1 schema
+- Include versioned decoding
+- Make decoding defensive:
+  - missing fields -> fallback defaults where safe
+  - unknown version -> fallback handling
+
+2) AppGroupReader.swift
+Implement:
+- readSharedWidgetPayload(appGroupId)
+- clear/read fallback helper(s)
+- Read serialized payload from App Group storage (UserDefaults or file, matching bridge ticket)
+- Return typed result:
+  - success(payload)
+  - missing
+  - decodeError
+  - storageError
+
+3) TimelineProvider.swift
+- Build WidgetKit timeline entries from shared payload
+- Fallback entry if payload missing/corrupt
+- Simple refresh policy (e.g. next refresh in reasonable interval)
+- No network calls
+
+4) Integration
+- Wire timeline provider into placeholder widget definition
+- Keep code ready for next ticket’s actual widget UI
+
+Constraints:
+- No purchase logic in widget
+- No RevenueCat inside widget extension
+- No app business logic in widget extension
+- No analytics calls from widget extension
+
+Acceptance criteria:
+- Widget extension can read shared payload and build timeline entries
+- Corrupt/missing payload does not crash widget
+- Fallback entry renders safely
+- Swift code is defensive and documented
+
+Tests / validation:
+- If Swift unit tests are not configured, include a detailed manual QA checklist:
+  - valid payload
+  - missing payload
+  - corrupt payload
+  - old/unknown version payload
+- If tests are configured, add at least decode tests for SharedPayload
+
+Analytics hooks:
+- none (widget should not emit analytics)
+
+Return:
+1) Swift payload model + reader + timeline provider
+2) Fallback behavior summary
+3) QA checklist (manual or automated)
+4) Any schema sync notes with JS payload
+```
+
+## Senior review checklist
+
+* Defensive decoding (no widget crashes)
+* No purchase/business logic in widget
+* Fallback entry is graceful, not blank/broken
+
+---
+
+# Ticket 40 — J2.3 Premium widget UI (small + medium, free locked teaser)
+
+## Goal
+
+Build the actual widget views (small + medium) with premium and locked teaser states.
+
+## Paste into Claude
+
+```text id="c7r1mx"
+Task: Implement the Unplugged Widget UI (small + medium) with premium and free locked-teaser states.
+
+Files to create/edit:
+- native/widget-extension-template/WidgetEntryView.swift
+- native/widget-extension-template/UnpluggedWidget.swift
+- native/widget-extension-template/DeepLinkBuilder.swift
+- native/widget-extension-template/TimelineProvider.swift (integration if needed)
+- docs/registry.md (optional UI notes)
+- Manual QA checklist doc/file (if not already tracked)
+
+Requirements:
+
+1) Widget UI variants
+- Small widget:
+  - Vela icon/flame motif
+  - streak count
+  - simple status indicator (pledged today or not)
+- Medium widget:
+  - Vela motif
+  - streak count
+  - whyShort (if premium payload available)
+  - pledge status
+  - next milestone info (short)
+- Design style:
+  - dark premium aesthetic
+  - calm, minimal
+  - legible in iOS widget constraints
+
+2) Free vs Premium rendering
+- Determine from shared payload `premiumUnlocked`
+- Premium/trial users:
+  - full widget content
+- Free users:
+  - tasteful locked teaser UI
+  - e.g. streak + “Unlock Vela Vision Widgets”
+  - no broken/empty state
+
+3) Deep links
+- Widget tap deep-links into app:
+  - premium user -> Home (or relevant screen)
+  - free user locked teaser -> Paywall or widget upgrade route
+- Centralize deep-link building in DeepLinkBuilder.swift
+- Use route format agreed in app router
+
+4) Robustness
+- Handle missing fields (e.g. no whyShort)
+- No text overflow issues (truncate safely)
+- No network/data fetching
+
+Constraints:
+- No purchase UI inside widget
+- No RevenueCat SDK in widget
+- No analytics calls from widget extension
+- Use only shared payload data
+
+Acceptance criteria:
+- Small and medium widgets render for premium and free states
+- Free users see locked teaser, not broken widget
+- Tap deep-links work
+- UI remains minimal and readable
+
+Validation / QA (required):
+- Manual QA scenarios:
+  - premium payload with whyShort
+  - premium payload without whyShort
+  - free/locked payload
+  - missing/corrupt payload fallback
+  - tap opens correct route
+- If possible, include Swift preview(s) for sample payloads
+
+Analytics hooks (app-side on deep-link open, not widget-side):
+- widget_opened
+- widget_unlock_viewed
+
+Return:
+1) Widget view implementations
+2) Free vs premium rendering rules
+3) Deep-link mapping summary
+4) Manual QA checklist
+```
+
+## Senior review checklist
+
+* Free widget teaser looks intentional (not punitive)
+* Deep links are centralized and correct
+* Widget UI doesn’t overreach beyond payload data
+
+---
+
+# Recommended execution order for Tickets 31–40
+
+Do them in this order:
+
+1. **31** Background analytics flush scheduling
+2. **32** RevenueCat entitlement service
+3. **33** Premium gating helpers
+4. **34** Paywall trigger engine
+5. **35** Paywall screen + purchase flow
+6. **36** Widget payload schema + builder (JS)
+7. **37** JS→native App Group bridge
+8. **38** WidgetKit target + App Group entitlements
+9. **39** Widget data reader + timeline provider (Swift)
+10. **40** Widget UI (small + medium, premium + locked teaser)
+
+This sequence prevents native widget work from starting before:
+
+* premium gating exists
+* widget payload schema is stable
+* App Group bridge is ready
+
+---
+
+# Senior-dev watchouts for this batch
+
+## Ticket 31 (analytics flush scheduler)
+
+AI may accidentally create **concurrent flush races**.
+Reject if there’s no lock/mutex or throttling.
+
+## Ticket 32 (RevenueCat entitlements)
+
+AI may expose RevenueCat SDK directly to UI.
+Reject if screens import SDK instead of your wrapper.
+
+## Ticket 34 (paywall triggers)
+
+AI may trigger paywall in onboarding or after a failed day.
+Reject immediately if onboarding or “Not really” suppression is missing.
+
+## Ticket 35 (paywall screen)
+
+AI may bury “Continue free” or add manipulative urgency.
+Reject if close/continue is not clearly visible.
+
+## Tickets 37–40 (widgets)
+
+AI may:
+
+* hardcode App Group IDs in multiple places
+* rely on manual Xcode edits
+* put business logic in widget extension
+* skip defensive payload decoding
+
+Reject any of those. Widgets must stay:
+
+* **payload-driven**
+* **prebuild-safe**
+* **minimal native surface**
+
+---
+
+Perfect — here are the **final 10 ready-to-paste prompts (Tickets 41–50)** in the same senior-dev format.
+
+These cover the last major chunks:
+
+* **premium insights aggregation + insights screen**
+* **Why/Vision editor (including widget-safe short version)**
+* **settings (privacy, reminders, restore purchases, feedback)**
+* **accessibility pass**
+* **motion tuning (Vela)**
+* **debug screens + feature flags**
+* **release preflight + App Store submission hardening**
+
+Use the **same bootstrap header** before each ticket prompt.
+
+---
+
+# Ticket 41 — K1.1 Premium insights aggregation engine (pure + privacy-safe)
+
+## Goal
+
+Build the insights aggregation layer (pure functions) that turns local history into meaningful premium insights.
+
+## Paste into Claude
+
+```text
+Task: Implement the Premium Insights aggregation engine (pure domain logic, privacy-safe).
+
+Files to create/edit:
+- src/features/insights/contracts.ts
+- src/features/insights/aggregation.ts
+- src/features/insights/segments.ts
+- src/features/insights/insightCopyKeys.ts
+- tests/unit/insightsAggregation.test.ts
+
+Requirements:
+
+1) contracts.ts
+Define strict types for:
+- InsightTimeRange ("7d" | "30d" | "90d")
+- CheckinOutcome aggregates
+- TriggerCategory aggregates
+- FocusSession aggregates
+- InsightCardViewModel (data-only, no copy text)
+- InsightsSnapshot (versioned, serializable)
+
+2) aggregation.ts (pure)
+Implement:
+- buildInsightsSnapshot(input)
+- aggregateCheckinSuccessRate(records, range)
+- aggregateTriggerBreakdown(records, range)
+- aggregateWeeklyPattern(records, range)
+- aggregateStreakTrend(records, range)
+- aggregateFocusCompletionRate(focusSessions, range)
+- aggregateRecoveryPattern(optional heuristic, conservative wording-ready)
+
+3) segments.ts
+Helpers for time windows and bucketing:
+- filterRecordsByRange(...)
+- groupByWeekday(...)
+- groupByLocalDate(...)
+- safe percentage calculations (no NaN)
+
+4) insightCopyKeys.ts
+Map data findings to copy keys only (not raw copy), e.g.:
+- "best_day_of_week"
+- "common_trigger_short_videos"
+- "focus_sessions_improving"
+- "checkins_consistency_rising"
+
+5) Behavior + privacy
+- Use only local data inputs (no network)
+- No PII in outputs
+- Defensive handling for sparse data (low sample sizes)
+- Return “insufficient_data” states instead of fake precision
+
+Constraints:
+- Pure functions only
+- No UI
+- No storage
+- No analytics transport
+- No hard medical claims in code/comments
+
+Acceptance criteria:
+- Insights snapshot is deterministic and serializable
+- Sparse data handled safely
+- Time ranges work correctly
+- Outputs are data + copy keys, not hardcoded strings
+
+Tests (required):
+- 7d/30d range filtering
+- success rate aggregation
+- trigger breakdown aggregation
+- weekday grouping
+- sparse/no-data behavior
+- deterministic snapshot output for fixed input
+
+Analytics hooks (comments only):
+- insights_snapshot_built
+
+Return:
+1) Aggregation APIs
+2) Snapshot schema
+3) Sparse-data strategy
+4) Tests
+```
+
+## Senior review checklist
+
+* Pure aggregation only (no UI copy strings)
+* “Insufficient data” state exists
+* No fake precision (e.g., weird percentages from tiny samples)
+
+---
+
+# Ticket 42 — K1.2 Premium insights screen UI + free teaser state
+
+## Goal
+
+Build the premium insights screen UI with clean cards/charts and a soft free teaser.
+
+## Paste into Claude
+
+```text
+Task: Implement the Premium Insights screen UI (premium unlocked + free teaser states).
+
+Files to create/edit:
+- app/(main)/insights.tsx
+- src/ui/components/InsightCard.tsx
+- src/ui/components/InsightChartBars.tsx
+- src/ui/components/InsightEmptyState.tsx
+- src/features/insights/aggregation.ts (read-only usage)
+- src/features/premium/gating.ts (read-only usage)
+- tests/unit/insightsScreenStates.test.ts
+- tests/integration/insights-screen-flow.test.ts
+
+Requirements:
+
+1) Insights screen states
+Support 4 states:
+- Premium + enough data (full insights)
+- Premium + insufficient data (encouraging empty state)
+- Free user teaser (preview + upgrade CTA)
+- Error/fallback state (graceful)
+
+2) UI content (premium)
+Show a small set of high-value cards:
+- Check-in consistency (%)
+- Most common trigger category
+- Best day/time pattern (if enough data)
+- Focus block completion trend (if data exists)
+- “What’s improving” / “What to try” card (copy key driven)
+
+3) Visuals
+- No heavy chart libraries
+- Use simple bars/rows/cards with RN Views
+- Dark premium aesthetic, minimal clutter
+- No misleading charts with tiny datasets
+
+4) Free teaser state
+- Show a locked preview card stack (tasteful)
+- Highlight premium value: “See your patterns, not just your streak”
+- Soft upgrade CTA (route hook only, no trigger logic)
+
+Constraints:
+- No aggregation logic in UI
+- No direct RevenueCat calls
+- No raw event logging logic in screen
+- No manipulative paywall language
+
+Acceptance criteria:
+- Screen renders correctly for all 4 states
+- Premium data cards use aggregation snapshot only
+- Free teaser is tasteful and clear
+- Sparse-data messaging is supportive
+
+Tests (required):
+- premium full state rendering
+- premium insufficient-data state
+- free teaser state
+- insight card fallback rendering
+- upgrade CTA callback hook fires
+
+Analytics events (hooks):
+- insights_viewed
+- premium_feature_tapped (free teaser CTA)
+- insights_time_range_changed (if range selector added)
+
+Return:
+1) Screen + components
+2) State mapping approach
+3) Tests
+4) Notes for future chart enhancements (without new deps)
+```
+
+## Senior review checklist
+
+* No fake charts from poor data
+* Free teaser isn’t a wall of locked content
+* UI consumes snapshot cleanly (no duplicated logic)
+
+---
+
+# Ticket 43 — L1.1 Why/Vision editor + widget-safe short generator
+
+## Goal
+
+Build the Why/Vision editing flow and centralize how the long “why” becomes a widget-safe short line.
+
+## Paste into Claude
+
+```text
+Task: Implement the Why/Vision editor flow and centralized widget-safe short why generation.
+
+Files to create/edit:
+- app/modal/edit-why.tsx
+- src/features/why/contracts.ts
+- src/features/why/whyState.ts
+- src/features/why/whyFormatter.ts
+- src/core/widget/widgetPayload.ts (reuse why short helper if needed; avoid duplication)
+- src/ui/components/WhyEditorCard.tsx
+- tests/unit/whyFormatter.test.ts
+- tests/integration/why-editor-flow.test.ts
+
+Requirements:
+
+1) whyState.ts
+Implement local-first state helpers:
+- loadWhyState()
+- saveWhyState({ whyPrimary, whyVisionLong?, whyShort? })
+- updateWhyPrimary(...)
+- updateWhyVisionLong(...)
+- regenerateWhyShort(...)
+- Return typed results
+
+2) whyFormatter.ts
+Centralize formatting logic:
+- deriveWidgetSafeWhyShort(input)
+- normalizeWhyText(input)
+- validateWhyLength(input)
+- Optional: suggestWhyTemplateFromPrimary(primaryWhy) (copy key only)
+Rules:
+- calm, identity-based tone
+- no shame
+- widget-safe length hard limit
+- deterministic truncation/normalization
+
+3) edit-why modal UI
+- Edit primary why (short)
+- Optional expanded vision (“future self” / motivation note)
+- Preview widget-safe short version live
+- Save button
+- No premium gate for basic editing
+- Premium teaser slot optional for advanced templates (non-blocking, hook only)
+
+4) Integration
+- Home why card should be able to open this modal (hook only if home wiring not updated here)
+- Widget payload later should read from same why state source
+
+Constraints:
+- No direct widget bridge writes in this ticket (leave TODO hook)
+- No paywall trigger logic
+- No AI text generation in app (static formatting only)
+- No networking
+
+Acceptance criteria:
+- Why can be edited and saved locally
+- Widget-safe short preview updates deterministically
+- Formatter is centralized (no duplicate truncation logic)
+- Empty/invalid inputs handled safely
+
+Tests (required):
+- normalization/truncation behavior
+- widget-safe short generation edge cases
+- save/load roundtrip
+- modal save flow
+- invalid/empty input validation
+
+Analytics events (hooks):
+- why_updated
+- why_editor_opened
+- why_short_regenerated
+
+Return:
+1) Why state + formatter APIs
+2) Editor modal UI
+3) Tests
+4) TODO hook for widget payload refresh after save
+```
+
+## Senior review checklist
+
+* One source of truth for `whyShort`
+* Live preview feels useful, not complex
+* No duplicate truncation logic in multiple modules
+
+---
+
+# Ticket 44 — L1.2 Settings screen UI (privacy, reminders, feedback, restore, legal)
+
+## Goal
+
+Build the settings screen structure with all key sections and clean navigation.
+
+## Paste into Claude
+
+```text
+Task: Implement the Settings screen UI for Unplugged (privacy, reminders, feedback, restore purchases, legal).
+
+Files to create/edit:
+- app/(main)/settings.tsx
+- src/ui/components/SettingsSection.tsx
+- src/ui/components/SettingsRow.tsx
+- src/ui/components/SettingsToggleRow.tsx
+- src/ui/components/TimePickerRow.tsx
+- src/ui/components/FeedbackComposer.tsx
+- src/core/navigation/routes.ts (if settings sub-routes/modals are added)
+- tests/unit/settingsScreenStates.test.ts
+- tests/integration/settings-screen-ui.test.ts
+
+Requirements:
+
+1) Settings sections (UI only in this ticket)
+- Profile & Why
+  - Edit name
+  - Edit Why/Vision
+- Reminders
+  - Morning reminder time
+  - Evening check-in time
+  - Notifications status summary
+- Privacy
+  - Share anonymous usage analytics toggle
+  - Delete local data action
+- Premium
+  - Restore purchases
+  - Subscription status summary (read-only placeholder/hook)
+- Support
+  - Send feedback (category + message)
+- Legal
+  - Privacy Policy link
+  - Terms link
+- App
+  - Version/build info
+
+2) UX rules
+- Keep simple, not a cluttered admin panel
+- Clear labels, no dark patterns
+- Destructive actions clearly separated
+- Feedback input supports short messages fast
+
+3) UI state only
+- Rows and toggles should expose callbacks/hooks
+- No actual side-effect wiring yet (next ticket)
+- Show loading/disabled placeholders where needed
+
+Constraints:
+- No direct service calls (notifications, feedback, revenuecat) in this ticket
+- No storage writes in screen
+- No analytics transport calls in UI
+- No hidden debug actions in production settings
+
+Acceptance criteria:
+- Settings screen renders all core sections
+- Rows/toggles expose clean callback props
+- Layout remains calm and readable
+- Destructive action visually distinct
+
+Tests (required):
+- all sections render
+- toggle row callback fires
+- time row callback fires
+- feedback composer validation UI state
+- legal links callback hooks fire
+
+Analytics hooks (view/click hooks only):
+- settings_viewed
+- settings_row_tapped
+- feedback_composer_opened
+
+Return:
+1) Settings screen + components
+2) Section/row callback contract
+3) Tests
+4) Notes for wiring side effects next ticket
+```
+
+## Senior review checklist
+
+* Clean IA (not too many hidden screens)
+* Destructive action separated
+* UI-only boundary respected
+
+---
+
+# Ticket 45 — L1.3 Settings action wiring (privacy consent, reminders, feedback, restore, delete local)
+
+## Goal
+
+Wire settings actions to the real services safely.
+
+## Paste into Claude
+
+```text
+Task: Wire Settings actions to services: privacy consent, reminder scheduling, feedback submission, restore purchases, and local data deletion.
+
+Files to create/edit:
+- app/(main)/settings.tsx
+- src/features/settings/actions.ts
+- src/features/settings/privacy.ts (create/update)
+- src/core/analytics/tracker.ts (use existing consent API)
+- src/core/notifications/permissions.ts (use existing)
+- src/core/notifications/scheduler.ts (use existing)
+- src/core/settings/feedback.ts (use existing)
+- src/core/revenuecat/paywall.ts or restore service (use existing)
+- src/core/storage/storage.ts (use wrapper only)
+- src/core/storage/keys.ts
+- tests/unit/settingsActions.test.ts
+- tests/integration/settings-wiring.test.ts
+
+Requirements:
+
+1) settings/actions.ts
+Implement action-layer functions:
+- updateReminderTimes(...)
+- toggleAnalyticsConsent(...)
+- submitFeedbackFromSettings(...)
+- restorePurchasesFromSettings(...)
+- deleteLocalAppData(...)
+- getSettingsViewModel(...)
+
+2) Privacy behavior
+- Analytics toggle must call tracker consent API
+- Persist consent state
+- Explain effect in returned result model (for UI toast/hint)
+- No silent re-enabling
+
+3) Reminder behavior
+- Updating times should:
+  - save preferences locally
+  - reschedule reminders if permission granted
+  - fail gracefully if denied/not granted
+- Do not auto-request notification permission from settings time edits (only if user explicitly taps enable notifications control)
+
+4) Feedback behavior
+- Validate non-empty message
+- Call feedback transport
+- Return structured success/error result
+
+5) Restore purchases
+- Call RevenueCat restore wrapper
+- Refresh entitlement snapshot after restore
+- Return structured result
+
+6) Delete local data
+- Confirmed action path (UI hook assumed)
+- Clear local profile/streak/checkins/focus/etc.
+- Clear analytics queue
+- Keep app stable after reset (can route to onboarding)
+- Do NOT claim server deletion if no account/server identity exists
+- If analytics events are anonymous and non-deletable per design, reflect that honestly in UI result copy key
+
+Constraints:
+- UI should not call services directly (use action layer)
+- No service_role/server-side deletion logic
+- No hidden side effects
+- No forced app restart
+
+Acceptance criteria:
+- All settings actions are wired through action layer
+- Errors are structured and user-safe
+- Reminder rescheduling is safe/idempotent
+- Local delete reset works without crash
+
+Tests (required):
+- analytics consent toggle persist path
+- reminder update + reschedule path
+- feedback submit success/failure
+- restore purchases success/failure
+- local data delete clears expected keys
+- post-delete app state bootstrap fallback
+
+Analytics events:
+- analytics_opt_in_changed
+- reminders_rescheduled
+- feedback_submitted
+- purchase_restored
+- local_data_deleted
+
+Return:
+1) Settings action-layer API
+2) Wiring summary
+3) Tests
+4) Any UX copy keys needed for result messages
+```
+
+## Senior review checklist
+
+* Settings screen doesn’t call services directly
+* Delete local data is honest (no fake “delete all server data” claims)
+* Reminder reschedule stays idempotent
+
+---
+
+# Ticket 46 — M1.1 Accessibility pass (semantics, dynamic type, reduce motion, touch targets)
+
+## Goal
+
+Run a focused accessibility implementation pass across core screens/components.
+
+## Paste into Claude
+
+```text
+Task: Perform an accessibility implementation pass across Unplugged core screens/components.
+
+Files to create/edit:
+- src/ui/components/** (core interactive components)
+- app/(onboarding)/** (core onboarding screens)
+- app/(main)/home.tsx
+- app/(main)/checkin.tsx
+- app/(main)/focus-block.tsx
+- app/(main)/milestones.tsx
+- app/(main)/settings.tsx
+- src/ui/theme/typography.ts (if needed)
+- src/ui/theme/accessibility.ts (new)
+- tests/unit/accessibilityProps.test.ts
+- docs/accessibility-checklist.md
+
+Requirements:
+
+1) Semantics / labels
+- Add accessibility labels/hints/roles to:
+  - primary buttons
+  - toggles
+  - milestone items
+  - check-in yes/no actions
+  - focus controls
+- Decorative visuals (Vela ornaments, separators) should not be focusable if not interactive
+
+2) Dynamic type / font scaling
+- Ensure text scales without layout breaking on larger sizes
+- Use reusable typography rules/tokens
+- Avoid clipped text in cards/buttons
+
+3) Touch targets
+- Ensure interactive targets meet comfortable minimum sizes
+- Add hitSlop where needed
+
+4) Color / contrast
+- Validate dark theme contrast for:
+  - primary text
+  - secondary text
+  - CTA labels
+  - status chips
+- If token tweaks are needed, centralize in theme
+
+5) Reduced motion support
+- Add a shared helper/hook for reduced-motion preference usage
+- Components should be able to disable/soften animations (especially Vela, confetti, pulses)
+
+6) docs/accessibility-checklist.md
+Create a practical QA checklist for:
+- VoiceOver/TalkBack basics
+- Dynamic Type
+- Contrast
+- Motion reduction
+- Keyboard navigation (where applicable)
+
+Constraints:
+- No visual redesign beyond what’s needed for accessibility
+- No new dependencies
+- No business logic changes
+- Keep labels concise and human
+
+Acceptance criteria:
+- Core flows are accessible with labels and proper roles
+- Larger text sizes remain usable
+- Reduced-motion hook exists and is adopted where appropriate
+- Accessibility checklist doc exists for QA
+
+Tests (required):
+- basic accessibility props present on key components (unit checks)
+- reduced-motion helper default/fallback behavior
+- no accidental accessibility labels on decorative-only elements (where testable)
+
+Analytics hooks:
+- none
+
+Return:
+1) Accessibility improvements made
+2) Theme/token changes (if any)
+3) Tests
+4) Accessibility QA checklist
+```
+
+## Senior review checklist
+
+* Accessibility labels are useful (not generic “button”)
+* Reduced-motion support is real, not just TODOs
+* No visual regressions from font scaling
+
+---
+
+# Ticket 47 — M1.2 Motion system + Vela animation tuning (95% calm, 5% delight)
+
+## Goal
+
+Centralize motion tokens and tune Vela/feedback animations to match the product feel.
+
+## Paste into Claude
+
+```text
+Task: Implement a centralized motion system and tune Vela animations/feedback to match Unplugged's calm brand style.
+
+Files to create/edit:
+- src/ui/motion/tokens.ts
+- src/ui/motion/useReducedMotion.ts (or integrate with accessibility helper)
+- src/ui/components/Vela.tsx
+- src/ui/components/CTAButton.tsx
+- src/ui/components/PledgeCard.tsx
+- src/ui/components/StreakRing.tsx
+- src/ui/components/ConfettiBurst.tsx (if exists; otherwise create minimal component or stub)
+- tests/unit/motionTokens.test.ts
+- tests/unit/velaAnimationStates.test.ts
+- docs/motion-guidelines.md
+
+Requirements:
+
+1) Motion tokens (centralized)
+Define reusable motion tokens:
+- durations (micro, short, medium)
+- easing presets
+- scale/pulse amplitudes
+- haptic intent keys (if helpful)
+- reduced-motion variants
+
+2) Vela animation states
+Support clearly named animation states:
+- idle (slow breathing pulse)
+- pledge_success (gentle brighten + settle)
+- checkin_yes (warm steady glow)
+- at_risk/missed (dim + subtle shiver)
+- milestone_unlock (special but restrained)
+- focus_guarding (steady calm)
+Rules:
+- subtle by default
+- no constant attention-grabbing movement
+- reduced-motion mode must soften/disable non-essential movement
+
+3) Interaction feedback tuning
+- CTA press feedback should feel responsive but not bouncy/arcade-like
+- Confetti (if present) should be brief and optional/reduced-motion aware
+- Keep “premium” feeling through restraint
+
+4) docs/motion-guidelines.md
+Document:
+- motion principles
+- when to animate vs not
+- reduced-motion expectations
+- forbidden patterns (shake spam, looping attention grabs, etc.)
+
+Constraints:
+- No new animation libraries
+- No business logic changes
+- No excessive animation complexity
+- No animation hardcoding spread across screens
+
+Acceptance criteria:
+- Motion is tokenized and reusable
+- Vela state animations are distinct and subtle
+- Reduced-motion support is respected
+- Motion guideline doc exists for future contributors/AI
+
+Tests (required):
+- token presence/basic shape
+- Vela state prop -> animation path mapping (unit-level)
+- reduced-motion branch behavior for Vela/CTA (where testable)
+
+Analytics hooks:
+- none
+
+Return:
+1) Motion token system
+2) Vela state animation mapping summary
+3) Tests
+4) Motion guidelines doc
+```
+
+## Senior review checklist
+
+* Motion is centralized (not random durations everywhere)
+* Vela is calm, not distracting
+* Reduced-motion is honored in actual components
+
+---
+
+# Ticket 48 — N1.1 Debug tools + feature flags (dev-only, safe)
+
+## Goal
+
+Add a dev-only debug surface and feature flag layer so testing is fast and safe.
+
+## Paste into Claude
+
+```text
+Task: Implement dev-only debug tools and a centralized feature flag system for Unplugged.
+
+Files to create/edit:
+- src/core/config/featureFlags.ts
+- src/core/config/env.ts
+- app/debug/index.tsx
+- src/features/debug/debugActions.ts
+- src/features/debug/mockData.ts
+- src/core/navigation/routes.ts (debug route, dev-only guard)
+- tests/unit/featureFlags.test.ts
+- tests/integration/debug-tools-guard.test.ts
+- docs/debug-tools.md
+
+Requirements:
+
+1) featureFlags.ts
+- Centralize typed feature flags (with defaults)
+Examples:
+- enableFocusBlocks
+- enableInsights
+- enableWidgets
+- enablePremiumTeasers
+- enableRetroCheckin
+- enableDebugScreens
+- useMockEntitlements (dev only)
+- forcePaywallTrigger (dev only)
+- forceReducedMotion (dev only)
+- Add helper:
+  - getFeatureFlag(flagKey)
+  - getAllFeatureFlags()
+- Support env overrides for dev builds
+
+2) debug screen (dev-only)
+Create a debug screen with actions to:
+- reset onboarding
+- seed sample streak/checkins
+- seed focus sessions
+- toggle mock premium status
+- clear local storage
+- view current feature flags
+- simulate paywall trigger reason (if available)
+- simulate widget payload write
+- simulate retro prompt eligibility
+
+3) Guardrails
+- Debug route hidden/disabled in production builds
+- Dev-only actions must not ship accidentally
+- Clear warning banner on debug screen: internal use only
+
+4) docs/debug-tools.md
+Document:
+- how to enable debug mode
+- available actions
+- safety rules (never demo on production data, etc.)
+
+Constraints:
+- No direct production UI entry points to debug screen
+- No secrets shown in debug UI
+- No new dependencies
+- Use existing action layers/services where possible
+
+Acceptance criteria:
+- Feature flags are centralized and typed
+- Debug tools accelerate QA/dev testing
+- Debug screen unavailable in production
+- Docs explain usage clearly
+
+Tests (required):
+- feature flag defaults
+- env override behavior
+- debug route guard in production mode
+- debug action handlers return structured results
+
+Analytics hooks:
+- none (debug actions should not pollute analytics by default)
+
+Return:
+1) Feature flag system
+2) Debug screen and actions
+3) Tests
+4) Debug docs
+```
+
+## Senior review checklist
+
+* Debug tools cannot leak into production
+* Feature flags are typed and centralized
+* Debug actions reuse real action layers where possible
+
+---
+
+# Ticket 49 — N1.2 Release preflight automation + QA test matrix
+
+## Goal
+
+Create automated release checks and a human QA matrix so launches are repeatable.
+
+## Paste into Claude
+
+```text
+Task: Implement release preflight automation and a QA test matrix for Unplugged.
+
+Files to create/edit:
+- scripts/release-preflight.mjs
+- scripts/check-env-release.mjs
+- package.json (release/preflight scripts)
+- docs/release-preflight-checklist.md
+- docs/qa-test-matrix.md
+- docs/release-notes-template.md
+- tests/unit/releasePreflightScript.test.ts (if feasible; otherwise add script self-test mode)
+
+Requirements:
+
+1) release-preflight.mjs
+Create a script that checks (at minimum):
+- required env vars present (public only)
+- docs/sources.lock.json exists and parses
+- banned claims checker passes
+- typecheck/lint/tests commands succeed (or dry-run references if not executing inside script)
+- app version/build number present
+- required legal links configured
+- no debug flags enabled for production build
+- no placeholder URLs/Bundle IDs left
+- widget App Group ID configured if widgets enabled
+
+2) check-env-release.mjs
+- Validate release-related env config separately
+- Print actionable errors (not cryptic)
+- No secrets printed to console
+
+3) docs/qa-test-matrix.md
+Human QA matrix covering:
+- onboarding happy/deny/skip paths
+- pledge/check-in loop edge cases
+- retro check-in
+- milestones + share
+- focus block timer background/resume
+- paywall purchase/restore/continue free
+- widget free vs premium states
+- settings privacy/reminders/delete local
+- accessibility sanity pass
+- offline behavior (analytics/feedback)
+- timezone change sanity
+
+4) docs/release-preflight-checklist.md
+Step-by-step release checklist:
+- version bump
+- run preflight
+- TestFlight smoke pass
+- App Store metadata review
+- screenshots verification
+- privacy labels review
+- subscription products status
+- legal links live
+- support email monitored
+
+5) package.json scripts
+Add clear scripts:
+- preflight:release
+- check:env:release
+- release:notes (if templating helper added)
+
+Constraints:
+- No CI/CD deployment logic here
+- No secrets in docs/scripts
+- Preflight should fail loudly and actionably
+- Keep scripts readable (future AI should maintain them)
+
+Acceptance criteria:
+- Preflight script catches common launch mistakes
+- QA matrix is comprehensive but usable
+- Release checklist is concrete and ordered
+- Scripts have clear local run commands
+
+Tests / validation:
+- If unit tests for scripts are hard, include self-test mode and manual validation commands
+- At least verify script exits non-zero on missing env
+
+Analytics hooks:
+- none
+
+Return:
+1) Preflight scripts
+2) QA matrix + release checklist docs
+3) package scripts
+4) How to run + example failure output
+```
+
+## Senior review checklist
+
+* Preflight catches real mistakes (not just style checks)
+* QA matrix includes edge cases (retro, offline, timezone)
+* No secrets printed by scripts
+
+---
+
+# Ticket 50 — N2.1 App Store submission hardening + compliance pack (metadata, privacy, reviewer notes)
+
+## Goal
+
+Create the App Store compliance/docs pack and submission hardening checks so review is smoother.
+
+## Paste into Claude
+
+```text
+Task: Build the App Store submission hardening and compliance pack for Unplugged (metadata, privacy mapping, reviewer notes).
+
+Files to create/edit:
+- docs/appstore/metadata-template.md
+- docs/appstore/privacy-disclosure-mapping.md
+- docs/appstore/reviewer-notes-template.md
+- docs/appstore/subscription-copy-checklist.md
+- docs/appstore/rejection-response-playbook.md
+- docs/appstore/screenshots-shotlist.md
+- scripts/check-appstore-readiness.mjs
+- app.config.ts (validate permission strings/URLs if needed)
+- tests/unit/appstoreReadinessScript.test.ts (if feasible) or self-test mode
+
+Requirements:
+
+1) metadata-template.md
+Provide editable templates for:
+- App Name options (<= Apple limits)
+- Subtitle options
+- Description (short + full)
+- Keywords
+- Promotional text
+- “What’s New” template
+Must align with actual product:
+- no fake app-blocking claims
+- no unverified neuroscience guarantees
+- no deceptive wording
+
+2) privacy-disclosure-mapping.md
+Map actual app data usage to App Store privacy disclosure entries:
+- local-only data (name/why/settings)
+- anonymous analytics events (if enabled)
+- purchase data via RevenueCat
+- feedback message submission
+For each:
+- collected? (yes/no)
+- linked to user? (anonymous/no account)
+- used for tracking? (no)
+- purpose (analytics/app functionality)
+Include notes to keep this in sync with implementation
+
+3) reviewer-notes-template.md
+Template for App Review notes:
+- core app behavior summary
+- notifications permission timing (asked after setup)
+- free core loop availability
+- premium features summary
+- widget requires premium (but free app still works)
+- how to test reminder/check-in/paywall/widget flows
+- test account notes (if any; likely not needed for no-login)
+
+4) subscription-copy-checklist.md
+Checklist for subscription compliance:
+- visible pricing and periods
+- trial disclosure
+- restore purchases visible
+- continue free visible
+- links to terms/privacy
+- no manipulative countdowns
+
+5) rejection-response-playbook.md
+Standard response templates for common issues:
+- privacy label mismatch
+- permission timing misunderstanding
+- subscription UI concerns
+- “app functionality unclear”
+- widget setup confusion
+Tone: factual, concise, non-defensive
+
+6) screenshots-shotlist.md
+Exact screenshot capture plan:
+- onboarding first pledge
+- home with why + streak + Vela
+- evening check-in
+- milestones
+- focus block
+- insights (premium)
+- paywall
+- settings
+- widget small + medium (if showing widget in screenshots)
+Include device targets and dark-mode consistency notes
+
+7) check-appstore-readiness.mjs
+Script checks:
+- privacy/legal URLs configured
+- notification usage strings present
+- no placeholder metadata values
+- app version/build set
+- subscription links present in paywall screen copy keys/routes (basic grep/validation okay)
+- debug screen disabled in production
+
+Constraints:
+- No fabricated legal claims
+- No direct submission automation
+- Keep docs editable and honest
+- Match actual product behavior (free core loop, premium widgets, no forced notifications)
+
+Acceptance criteria:
+- App Store docs pack exists and is aligned with product
+- Readiness script catches common submission mistakes
+- Reviewer notes template is practical
+- Compliance language is non-deceptive
+
+Tests / validation:
+- Script self-test or unit test if feasible
+- Manual checklist entry for verifying App Privacy form vs implementation
+
+Analytics hooks:
+- none
+
+Return:
+1) Compliance pack docs
+2) Readiness script
+3) app.config checks/updates (if any)
+4) Submission hardening summary
+```
+
+## Senior review checklist
+
+* Metadata matches actual features (no overclaiming)
+* Privacy mapping is honest and specific
+* Reviewer notes make review easier, not longer/confusing
+
+---
+
+# Recommended execution order for Tickets 41–50
+
+Do them in this order:
+
+1. **41** Insights aggregation engine
+2. **42** Insights screen UI
+3. **43** Why/Vision editor
+4. **44** Settings screen UI
+5. **45** Settings action wiring
+6. **46** Accessibility pass
+7. **47** Motion system + Vela tuning
+8. **48** Debug tools + feature flags
+9. **49** Release preflight + QA matrix
+10. **50** App Store submission hardening + compliance pack
+
+This sequence keeps you from polishing release/docs before the product surfaces are finished.
+
+---
+
+# Senior-dev watchouts for this final batch
+
+## Ticket 41/42 (Insights)
+
+AI may invent “smart” insights that overclaim.
+
+* Reject if it uses absolute claims or fake certainty.
+* Insights should be **pattern summaries**, not diagnosis.
+
+## Ticket 43 (Why editor)
+
+AI may duplicate `whyShort` logic in multiple files.
+
+* Reject unless there is **one canonical formatter**.
+
+## Ticket 45 (Settings wiring)
+
+AI may overpromise data deletion.
+
+* Be explicit: **local delete clears local app data**.
+* Don’t claim backend deletion unless you truly support it.
+
+## Ticket 46/47 (Accessibility + motion)
+
+AI may treat this as cosmetic.
+
+* Accessibility and reduced motion must be **real implementation**, not docs-only.
+
+## Ticket 48 (Debug tools)
+
+AI may accidentally expose debug UI in production.
+
+* Reject if prod gating is weak or absent.
+
+## Ticket 49/50 (Release/App Store)
+
+AI may write generic docs that don’t reflect your actual app.
+
+* Reject vague templates.
+* The docs must explicitly match:
+
+  * free core loop
+  * premium widgets
+  * delayed notification permission
+  * no manipulative paywall
+
+---
