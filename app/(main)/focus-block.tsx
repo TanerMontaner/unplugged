@@ -14,7 +14,10 @@ import FocusTimer from "../../src/ui/components/FocusTimer";
 import CTAButton from "../../src/ui/components/CTAButton";
 import { getItem } from "../../src/core/storage/storage";
 import { STORAGE_KEYS } from "../../src/core/storage/keys";
-import { FREE_FOCUS_PRESETS } from "../../src/features/focus/focusModes";
+import {
+  FREE_FOCUS_PRESETS,
+  PREMIUM_FOCUS_PRESETS,
+} from "../../src/features/focus/focusModes";
 import {
   createFocusSession,
   pauseFocusSession,
@@ -26,7 +29,11 @@ import {
 import { getRandomScienceFact } from "../../src/core/constants/scienceFacts";
 import { REPLACEMENT_IDEAS } from "../../src/features/focus/replacementIdeas";
 import type { FocusPreset } from "../../src/features/focus/contracts";
-import type { FocusSession, UserProfileLocal } from "../../src/types";
+import type {
+  FocusSession,
+  UserProfileLocal,
+  PremiumEntitlementSnapshot,
+} from "../../src/types";
 import { colors } from "../../src/core/constants/colors";
 import { spacing } from "../../src/core/constants/spacing";
 
@@ -40,14 +47,17 @@ export default function FocusBlockScreen() {
   );
   const [session, setSession] = useState<FocusSession | null>(null);
   const [whyText, setWhyText] = useState<string | null>(null);
+  const [isPremium, setIsPremium] = useState(false);
   const [scienceFact] = useState(() => getRandomScienceFact());
 
   useEffect(() => {
-    getItem<UserProfileLocal | null>(STORAGE_KEYS.USER_PROFILE, null).then(
-      (profile) => {
-        setWhyText(profile?.whyPrimary ?? null);
-      },
-    );
+    Promise.all([
+      getItem<UserProfileLocal | null>(STORAGE_KEYS.USER_PROFILE, null),
+      getItem<PremiumEntitlementSnapshot | null>(STORAGE_KEYS.PREMIUM_CACHE, null),
+    ]).then(([profile, premiumCache]) => {
+      setWhyText(profile?.whyPrimary ?? null);
+      setIsPremium(premiumCache?.isPremiumUnlocked ?? false);
+    });
   }, []);
 
   const handleStart = useCallback(() => {
@@ -175,6 +185,52 @@ export default function FocusBlockScreen() {
               </Pressable>
             ))}
           </View>
+
+          {PREMIUM_FOCUS_PRESETS.length > 0 && (
+            <>
+              <Text style={styles.sectionLabel}>Premium modes</Text>
+              <View style={styles.presetRow}>
+                {PREMIUM_FOCUS_PRESETS.map((preset) => (
+                  <Pressable
+                    key={preset.id}
+                    style={[
+                      styles.presetChip,
+                      isPremium && selectedPreset.id === preset.id && styles.presetChipSelected,
+                      !isPremium && styles.presetChipLocked,
+                    ]}
+                    onPress={() => {
+                      if (isPremium) {
+                        setSelectedPreset(preset);
+                      } else {
+                        // Analytics hook: premium_feature_tapped
+                        // TODO: Navigate to paywall when I2.2 is implemented
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      }
+                    }}
+                    accessibilityRole="radio"
+                    accessibilityState={{
+                      selected: isPremium && selectedPreset.id === preset.id,
+                      disabled: !isPremium,
+                    }}
+                    accessibilityLabel={`${preset.label} - ${preset.minutes} minutes${!isPremium ? " - Premium" : ""}`}
+                  >
+                    <Text
+                      style={[
+                        styles.presetLabel,
+                        isPremium && selectedPreset.id === preset.id && styles.presetLabelSelected,
+                        !isPremium && styles.presetLabelLocked,
+                      ]}
+                    >
+                      {preset.label}
+                    </Text>
+                    {!isPremium && (
+                      <Text style={styles.lockTag}>Premium</Text>
+                    )}
+                  </Pressable>
+                ))}
+              </View>
+            </>
+          )}
 
           <Text style={styles.scienceFact}>{scienceFact}</Text>
 
@@ -387,6 +443,21 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: "600",
     color: colors.accent,
+    marginTop: spacing.xs,
+    textTransform: "uppercase",
+    letterSpacing: 0.3,
+  },
+  presetChipLocked: {
+    opacity: 0.5,
+    borderColor: "rgba(245, 242, 237, 0.1)",
+  },
+  presetLabelLocked: {
+    color: colors.muted,
+  },
+  lockTag: {
+    fontSize: 10,
+    fontWeight: "600",
+    color: colors.amber,
     marginTop: spacing.xs,
     textTransform: "uppercase",
     letterSpacing: 0.3,
