@@ -19,6 +19,8 @@ import {
   getNotificationPermissionStatus,
   canScheduleNotifications,
 } from "../../core/notifications/permissions";
+import { submitFeedback, type FeedbackResult } from "../../core/settings/feedback";
+import { getSupabaseConfig } from "../../core/supabase/client";
 import type { UserProfileLocal, NotificationPreferences } from "../../types";
 import type { ReminderPreferences } from "../../core/notifications/contracts";
 
@@ -144,6 +146,28 @@ export async function updateFirstName(name: string): Promise<void> {
   await setItem(STORAGE_KEYS.USER_PROFILE, {
     ...profile,
     firstName: name.trim(),
+  });
+}
+
+// --- Feedback ---
+
+/**
+ * Submit feedback from settings. Wires to Supabase transport.
+ * Returns structured result (never throws).
+ */
+export async function submitFeedbackFromSettings(
+  category: string,
+  message: string,
+): Promise<FeedbackResult> {
+  const config = getSupabaseConfig();
+  if (!config) {
+    return { success: false, error: "Feedback service not available" };
+  }
+  return submitFeedback({
+    category,
+    message,
+    appVersion: "1.0.0",
+    supabaseConfig: config,
   });
 }
 

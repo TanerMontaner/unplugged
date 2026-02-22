@@ -10,10 +10,12 @@ import Screen from "../../src/ui/components/Screen";
 import SettingsSection from "../../src/ui/components/SettingsSection";
 import SettingsRow from "../../src/ui/components/SettingsRow";
 import SettingsToggleRow from "../../src/ui/components/SettingsToggleRow";
+import FeedbackComposer from "../../src/ui/components/FeedbackComposer";
 import {
   getSettingsViewModel,
   updateReminderTimes,
   toggleAnalyticsConsent,
+  submitFeedbackFromSettings,
   deleteLocalAppData,
   type SettingsViewModel,
 } from "../../src/features/settings/actions";
@@ -139,6 +141,11 @@ export default function SettingsScreen() {
             onPress={handleDeleteData}
             destructive
           />
+        </SettingsSection>
+
+        {/* Support / Feedback */}
+        <SettingsSection title="Support">
+          <FeedbackComposer onSubmit={submitFeedbackFromSettings} />
         </SettingsSection>
 
         {/* Premium */}
