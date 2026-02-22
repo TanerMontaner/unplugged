@@ -1,10 +1,11 @@
 /**
  * Home screen — the daily ritual surface.
  * Shows Vela, streak, pledge card, why card, and a state-dependent CTA.
- * UI shell only — action wiring happens in D1.2.
+ * Includes retro check-in banner when eligible.
  */
 import { useEffect, useState, useCallback } from "react";
-import { View, Text, StyleSheet, ScrollView } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
+import { useRouter } from "expo-router";
 import Screen from "../../src/ui/components/Screen";
 import Vela from "../../src/ui/components/Vela";
 import StreakRing from "../../src/ui/components/StreakRing";
@@ -14,6 +15,7 @@ import CTAButton from "../../src/ui/components/CTAButton";
 import { getItem } from "../../src/core/storage/storage";
 import { STORAGE_KEYS } from "../../src/core/storage/keys";
 import { createInitialStreak } from "../../src/features/pledge/streakMachine";
+import { getRetroCheckinPromptEligibility } from "../../src/features/pledge/retroPrompt";
 import type {
   StreakState,
   DailyStatus,
@@ -23,6 +25,12 @@ import type {
 } from "../../src/types";
 import { colors } from "../../src/core/constants/colors";
 import { spacing } from "../../src/core/constants/spacing";
+import { getTodayLocalDateKey } from "../../src/utils/date";
+
+type RetroPromptModel = {
+  show: boolean;
+  targetDateKey: string;
+};
 
 type HomeViewModel = {
   greeting: string;
@@ -34,6 +42,7 @@ type HomeViewModel = {
   nextCheckinTime: string | null;
   ctaLabel: string;
   ctaDisabled: boolean;
+  retroPrompt: RetroPromptModel | null;
 };
 
 function getGreeting(firstName?: string): string {
@@ -82,6 +91,7 @@ function isCTADisabled(status: DailyStatus, isEveningWindow: boolean): boolean {
 }
 
 export default function HomeScreen() {
+  const router = useRouter();
   const [viewModel, setViewModel] = useState<HomeViewModel | null>(null);
 
   const loadHomeState = useCallback(async () => {
@@ -98,18 +108,32 @@ export default function HomeScreen() {
       null,
     );
 
-    const isEveningWindow = new Date().getHours() >= 18;
+    const now = new Date();
+    const isEveningWindow = now.getHours() >= 18;
+    const currentLocalDate = getTodayLocalDateKey();
+
+    // Check retro prompt eligibility
+    const retroResult = getRetroCheckinPromptEligibility({
+      state: streak,
+      currentLocalDate,
+      currentLocalHour: now.getHours(),
+    });
+    const retroPrompt: RetroPromptModel | null =
+      retroResult.show && retroResult.targetDateKey
+        ? { show: true, targetDateKey: retroResult.targetDateKey }
+        : null;
 
     setViewModel({
       greeting: getGreeting(profile?.firstName),
       velaState: getVelaStateFromStatus(streak.todayStatus),
       streakCount: streak.streakCount,
       todayStatus: streak.todayStatus,
-      pledgeText: null, // TODO: load from daily record in D1.2
+      pledgeText: null, // TODO: load from daily record
       whyText: profile?.whyPrimary ?? null,
       nextCheckinTime: notifPrefs?.eveningReminderTime ?? null,
       ctaLabel: getCTALabel(streak.todayStatus, isEveningWindow),
       ctaDisabled: isCTADisabled(streak.todayStatus, isEveningWindow),
+      retroPrompt,
     });
   }, []);
 
@@ -149,10 +173,33 @@ export default function HomeScreen() {
           </View>
         )}
 
+        {/* Retro check-in banner — suppresses progressive prompt slot when shown */}
+        {viewModel.retroPrompt ? (
+          <Pressable
+            style={styles.retroBanner}
+            onPress={() => {
+              router.push({
+                pathname: "/(main)/checkin",
+                params: { targetDateKey: viewModel.retroPrompt!.targetDateKey },
+              });
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Check in for yesterday"
+          >
+            <Text style={styles.retroTitle}>Yesterday's check-in</Text>
+            <Text style={styles.retroBody}>
+              You pledged yesterday but didn't check in. Still want to?
+            </Text>
+            <Text style={styles.retroCTA}>Check in for yesterday</Text>
+          </Pressable>
+        ) : (
+          <>
+            {/* Placeholder: progressive setup prompt slot */}
+          </>
+        )}
+
         {/* Placeholder: next milestone summary */}
         <View style={styles.placeholder} />
-
-        {/* Placeholder: progressive setup prompt slot */}
 
         {/* Placeholder: focus block entry point */}
       </ScrollView>
@@ -207,8 +254,32 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: colors.text,
   },
+  retroBanner: {
+    backgroundColor: "rgba(232, 168, 56, 0.1)",
+    borderRadius: 14,
+    padding: spacing.md,
+    borderWidth: 1,
+    borderColor: "rgba(232, 168, 56, 0.25)",
+  },
+  retroTitle: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: colors.amber,
+    marginBottom: spacing.xs,
+  },
+  retroBody: {
+    fontSize: 14,
+    color: colors.muted,
+    lineHeight: 20,
+    marginBottom: spacing.sm,
+  },
+  retroCTA: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: colors.accent,
+  },
   placeholder: {
-    // Intentionally empty — slot for future milestone/progressive setup/focus block
+    // Intentionally empty — slot for future milestone/focus block
   },
   ctaContainer: {
     paddingTop: spacing.sm,
