@@ -1,7 +1,6 @@
 /**
- * Screen 6 — Onboarding Complete.
- * Brief celebration, then route to main app.
- * No paywall — design doc rule: no paywall in onboarding.
+ * Screen 15 — Onboarding Complete.
+ * Celebration with Lottie Vela.
  */
 import { useEffect, useCallback } from "react";
 import { View, Text, StyleSheet } from "react-native";
@@ -10,9 +9,11 @@ import * as Haptics from "expo-haptics";
 import Screen from "../../src/ui/components/Screen";
 import CTAButton from "../../src/ui/components/CTAButton";
 import Vela from "../../src/ui/components/Vela";
+import OnboardingProgressBar from "../../src/ui/components/OnboardingProgressBar";
 import { savePartialOnboardingState } from "../../src/features/onboarding/state";
 import { getItem, setItem } from "../../src/core/storage/storage";
 import { STORAGE_KEYS } from "../../src/core/storage/keys";
+import { trackEvent } from "../../src/core/analytics/tracker";
 import type { UserProfileLocal } from "../../src/types";
 import { colors } from "../../src/core/constants/colors";
 import { spacing } from "../../src/core/constants/spacing";
@@ -21,11 +22,9 @@ export default function CompleteScreen() {
   const router = useRouter();
 
   useEffect(() => {
-    // Mark onboarding as fully complete
     (async () => {
       await savePartialOnboardingState({ completed: true });
 
-      // Also update user profile
       const profile = await getItem<Partial<UserProfileLocal>>(
         STORAGE_KEYS.USER_PROFILE,
         {},
@@ -35,6 +34,7 @@ export default function CompleteScreen() {
         onboardingCompleted: true,
       });
 
+      trackEvent("onboarding_completed", {});
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     })();
   }, []);
@@ -45,8 +45,9 @@ export default function CompleteScreen() {
 
   return (
     <Screen centered>
+      <OnboardingProgressBar currentStep="complete" />
       <View style={styles.content}>
-        <Vela state="lit" size={160} />
+        <Vela state="celebrate" size={160} />
         <Text style={styles.title}>You're ready</Text>
         <Text style={styles.subtitle}>
           Your flame is lit. Come back tonight to check in.

@@ -1,5 +1,5 @@
 /**
- * Screen 4 — First Pledge.
+ * Screen 13 — First Pledge.
  * Show Day 1 pledge card. CTA: "Light Vela" (take my pledge).
  * Success animation + haptic on pledge.
  */
@@ -11,6 +11,7 @@ import Screen from "../../src/ui/components/Screen";
 import CTAButton from "../../src/ui/components/CTAButton";
 import Vela from "../../src/ui/components/Vela";
 import PledgeCard from "../../src/ui/components/PledgeCard";
+import OnboardingProgressBar from "../../src/ui/components/OnboardingProgressBar";
 import { advanceOnboardingStep } from "../../src/features/onboarding/state";
 import { selectDailyPledge } from "../../src/features/pledge/pledgeEngine";
 import { createInitialStreak, takePledge } from "../../src/features/pledge/streakMachine";
@@ -32,7 +33,6 @@ export default function FirstPledgeScreen() {
   const handleLightVela = useCallback(async () => {
     if (pledgeTaken) return;
 
-    // Take the pledge in the streak machine
     const currentStreak = await getItem<StreakState>(
       STORAGE_KEYS.STREAK_STATE,
       createInitialStreak(),
@@ -47,15 +47,12 @@ export default function FirstPledgeScreen() {
       await setItem(STORAGE_KEYS.STREAK_STATE, result.nextState);
     }
 
-    // Haptic + visual feedback
     await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     setVelaState("lit");
     setPledgeTaken(true);
 
-    // Advance onboarding
     await advanceOnboardingStep("reminder_time");
 
-    // Brief pause for animation, then navigate
     setTimeout(() => {
       router.push("/(onboarding)/reminder-time");
     }, 1500);
@@ -63,6 +60,7 @@ export default function FirstPledgeScreen() {
 
   return (
     <Screen centered>
+      <OnboardingProgressBar currentStep="first_pledge" />
       <View style={styles.content}>
         <Vela state={velaState} size={160} />
 

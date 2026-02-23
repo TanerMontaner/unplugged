@@ -1,29 +1,37 @@
 /**
  * Screen 1 — Welcome.
- * Vela appears with gentle pulse. Single CTA to start.
+ * Vela appears with bounce-in animation. Single CTA to start.
  */
 import { View, Text, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import Screen from "../../src/ui/components/Screen";
 import CTAButton from "../../src/ui/components/CTAButton";
 import Vela from "../../src/ui/components/Vela";
+import OnboardingProgressBar from "../../src/ui/components/OnboardingProgressBar";
+import { trackEvent } from "../../src/core/analytics/tracker";
 import { colors } from "../../src/core/constants/colors";
 import { spacing } from "../../src/core/constants/spacing";
 
 export default function WelcomeScreen() {
   const router = useRouter();
 
+  const handleGetStarted = () => {
+    trackEvent("onboarding_started", { version: 2 });
+    router.push("/(onboarding)/detox-targets");
+  };
+
   return (
-    <Screen centered>
+    <Screen>
+      <OnboardingProgressBar currentStep="welcome" />
       <View style={styles.content}>
-        <Vela state="idle" size={140} />
-        <Text style={styles.title}>Welcome to Unplugged</Text>
+        <Vela state="bounce-in" size={140} />
+        <Text style={styles.title}>Ready to take back{"\n"}your attention?</Text>
         <Text style={styles.subtitle}>
-          Your daily practice of choosing presence.
+          Thousands of people have already started.{"\n"}You're next.
         </Text>
       </View>
       <View style={styles.footer}>
-        <CTAButton label="Get Started" onPress={() => router.push("/(onboarding)/why")} />
+        <CTAButton label="Let's go" onPress={handleGetStarted} />
       </View>
     </Screen>
   );

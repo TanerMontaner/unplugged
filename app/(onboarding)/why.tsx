@@ -1,5 +1,5 @@
 /**
- * Screen 2 — Your Why (most important screen).
+ * Screen 6 — Your Why (most important screen).
  * Quick choices + optional custom text.
  * Saves whyPrimary + whyShort to user profile.
  * CTA disabled until a valid why exists.
@@ -9,10 +9,12 @@ import { View, Text, TextInput, Pressable, StyleSheet, ScrollView } from "react-
 import { useRouter } from "expo-router";
 import Screen from "../../src/ui/components/Screen";
 import CTAButton from "../../src/ui/components/CTAButton";
+import OnboardingProgressBar from "../../src/ui/components/OnboardingProgressBar";
 import { advanceOnboardingStep } from "../../src/features/onboarding/state";
 import { getWhyPreviewShort } from "../../src/features/onboarding/selectors";
 import { getItem, setItem } from "../../src/core/storage/storage";
 import { STORAGE_KEYS } from "../../src/core/storage/keys";
+import { trackEvent } from "../../src/core/analytics/tracker";
 import type { UserProfileLocal } from "../../src/types";
 import { WHY_SHORT_MAX_LENGTH } from "../../src/features/why/contracts";
 import { colors } from "../../src/core/constants/colors";
@@ -38,8 +40,8 @@ export default function WhyScreen() {
     if (!effectiveWhy) return;
 
     const whyShort = getWhyPreviewShort(effectiveWhy) ?? effectiveWhy.slice(0, WHY_SHORT_MAX_LENGTH);
+    const source = customText.trim() ? "custom" : "preset";
 
-    // Save why to user profile
     const profile = await getItem<Partial<UserProfileLocal>>(
       STORAGE_KEYS.USER_PROFILE,
       {},
@@ -51,19 +53,21 @@ export default function WhyScreen() {
     });
 
     await advanceOnboardingStep("name");
+    trackEvent("onboarding_why_set", { source });
     router.push("/(onboarding)/name");
   };
 
   return (
     <Screen>
+      <OnboardingProgressBar currentStep="why" />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.title}>What are you unplugging for?</Text>
+        <Text style={styles.title}>What does success{"\n"}look like for you?</Text>
         <Text style={styles.subtitle}>
-          Pick one, or write your own. You can always change it later.
+          This becomes your daily reminder.
         </Text>
 
         <View style={styles.choices}>
@@ -124,7 +128,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingTop: spacing.xl,
+    paddingTop: spacing.md,
   },
   title: {
     fontSize: 28,

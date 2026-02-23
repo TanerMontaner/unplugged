@@ -1,5 +1,5 @@
 /**
- * Screen 3 — Name (optional).
+ * Screen 7 — Name (optional).
  * Local-only, trust copy: "Stored on this device."
  */
 import { useState } from "react";
@@ -7,9 +7,11 @@ import { View, Text, TextInput, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import Screen from "../../src/ui/components/Screen";
 import CTAButton from "../../src/ui/components/CTAButton";
+import OnboardingProgressBar from "../../src/ui/components/OnboardingProgressBar";
 import { advanceOnboardingStep } from "../../src/features/onboarding/state";
 import { getItem, setItem } from "../../src/core/storage/storage";
 import { STORAGE_KEYS } from "../../src/core/storage/keys";
+import { trackEvent } from "../../src/core/analytics/tracker";
 import type { UserProfileLocal } from "../../src/types";
 import { colors } from "../../src/core/constants/colors";
 import { spacing } from "../../src/core/constants/spacing";
@@ -32,14 +34,16 @@ export default function NameScreen() {
       });
     }
 
-    await advanceOnboardingStep("first_pledge");
-    router.push("/(onboarding)/first-pledge");
+    await advanceOnboardingStep("personal_plan");
+    trackEvent("onboarding_name_set", { provided: !!trimmed });
+    router.push("/(onboarding)/personal-plan");
   };
 
   return (
     <Screen>
+      <OnboardingProgressBar currentStep="name" />
       <View style={styles.content}>
-        <Text style={styles.title}>What should we call you?</Text>
+        <Text style={styles.title}>What should Vela{"\n"}call you?</Text>
         <Text style={styles.subtitle}>
           Optional. Stored on this device only.
         </Text>

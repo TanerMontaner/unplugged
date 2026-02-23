@@ -1,8 +1,7 @@
 /**
- * Screen 5 — Evening Ritual Setup.
+ * Screen 14 — Evening Ritual Setup.
  * "When should Vela check in tonight?"
- * Time picker → "Enable reminders" CTA → permission request.
- * "Skip / I'll check in manually" path works fully.
+ * Time picker -> "Enable reminders" CTA -> permission request.
  *
  * CRITICAL: Permission is ONLY requested when user taps "Enable reminders".
  * Never on screen load, never automatically.
@@ -13,6 +12,7 @@ import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
 import Screen from "../../src/ui/components/Screen";
 import CTAButton from "../../src/ui/components/CTAButton";
+import OnboardingProgressBar from "../../src/ui/components/OnboardingProgressBar";
 import {
   requestNotificationPermission,
   canScheduleNotifications,
@@ -28,15 +28,17 @@ import type { UserProfileLocal } from "../../src/types";
 import { colors } from "../../src/core/constants/colors";
 import { spacing } from "../../src/core/constants/spacing";
 
-/** Default evening reminder time. */
 const DEFAULT_EVENING_TIME = "20:00";
 
-/** Available time options for the picker. */
 const TIME_OPTIONS = [
   { label: "7:00 PM", value: "19:00" },
   { label: "8:00 PM", value: "20:00" },
   { label: "9:00 PM", value: "21:00" },
   { label: "10:00 PM", value: "22:00" },
+  { label: "11:00 PM", value: "23:00" },
+  { label: "12:00 AM", value: "00:00" },
+  { label: "1:00 AM", value: "01:00" },
+  { label: "2:00 AM", value: "02:00" },
 ] as const;
 
 export default function ReminderTimeScreen() {
@@ -49,19 +51,16 @@ export default function ReminderTimeScreen() {
   const handleEnableReminders = useCallback(async () => {
     setPermissionState("requesting");
 
-    // Request permission — ONLY here, on explicit user action
     const result = await requestNotificationPermission();
 
     if (canScheduleNotifications(result.status)) {
       setPermissionState("granted");
 
-      // Get user's why for personalized reminders
       const profile = await getItem<Partial<UserProfileLocal>>(
         STORAGE_KEYS.USER_PROFILE,
         {},
       );
 
-      // Schedule evening reminder
       await scheduleDailyReminders({
         morningTime: "08:00",
         morningEnabled: true,
@@ -73,7 +72,6 @@ export default function ReminderTimeScreen() {
       await savePartialOnboardingState({ reminderTimeSet: true });
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 
-      // Navigate to complete
       await advanceOnboardingStep("complete");
       router.push("/(onboarding)/complete");
     } else {
@@ -82,23 +80,25 @@ export default function ReminderTimeScreen() {
   }, [selectedTime, router]);
 
   const handleSkip = useCallback(async () => {
-    // Skip path — no reminders, onboarding still completes
     await advanceOnboardingStep("complete");
     router.push("/(onboarding)/complete");
   }, [router]);
 
   const handleContinueDenied = useCallback(async () => {
-    // User denied permission — continue without reminders
     await advanceOnboardingStep("complete");
     router.push("/(onboarding)/complete");
   }, [router]);
 
   return (
     <Screen>
+      <OnboardingProgressBar currentStep="reminder_time" />
       <View style={styles.content}>
-        <Text style={styles.title}>When should Vela check in tonight?</Text>
-        <Text style={styles.subtitle}>
-          A gentle nudge to reflect on your day.
+        <Text style={styles.title}>When should Vela{"\n"}check in tonight?</Text>
+        <Text style={styles.context}>
+          A gentle evening nudge helps you reflect on your day.
+        </Text>
+        <Text style={styles.stat}>
+          People with reminders keep their streak 3x longer.
         </Text>
 
         <View style={styles.timeOptions}>
@@ -164,7 +164,7 @@ export default function ReminderTimeScreen() {
 const styles = StyleSheet.create({
   content: {
     flex: 1,
-    paddingTop: spacing.xxxl,
+    paddingTop: spacing.md,
   },
   title: {
     fontSize: 28,
@@ -173,10 +173,16 @@ const styles = StyleSheet.create({
     letterSpacing: -0.3,
     marginBottom: spacing.sm,
   },
-  subtitle: {
+  context: {
     fontSize: 17,
     color: colors.muted,
     lineHeight: 24,
+    marginBottom: spacing.xs,
+  },
+  stat: {
+    fontSize: 14,
+    color: colors.accent,
+    fontWeight: "600",
     marginBottom: spacing.xl,
   },
   timeOptions: {
