@@ -116,3 +116,47 @@ describe("analytics event catalog", () => {
     });
   });
 });
+
+describe("onboarding v2 events", () => {
+  const newEvents = [
+    "onboarding_started",
+    "onboarding_detox_targets",
+    "onboarding_time_lost",
+    "onboarding_life_impacts",
+    "onboarding_prior_attempts",
+    "onboarding_why_set",
+    "onboarding_name_set",
+    "onboarding_challenge_set",
+    "onboarding_commitment_signed",
+    "paywall_plan_selected",
+    "paywall_dismissed",
+    "paywall_recovery_shown",
+    "paywall_recovery_converted",
+    "paywall_recovery_dismissed",
+  ];
+
+  it.each(newEvents)("has event '%s' in catalog", (event) => {
+    expect(ANALYTICS_EVENTS).toHaveProperty(event);
+  });
+
+  it("creates valid onboarding_started event", () => {
+    const event = createAnalyticsEvent("onboarding_started", { version: 2 });
+    expect(event.eventName).toBe("onboarding_started");
+    expect(event.properties).toEqual({ version: 2 });
+  });
+
+  it("creates valid onboarding_detox_targets event", () => {
+    const event = createAnalyticsEvent("onboarding_detox_targets", {
+      targets: ["social_media", "gaming"],
+      count: 2,
+    });
+    expect(event.properties.count).toBe(2);
+  });
+
+  it("creates valid paywall_plan_selected event", () => {
+    const event = createAnalyticsEvent("paywall_plan_selected", {
+      plan: "yearly",
+    });
+    expect(event.properties.plan).toBe("yearly");
+  });
+});

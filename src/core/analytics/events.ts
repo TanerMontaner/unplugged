@@ -42,6 +42,24 @@ export const ANALYTICS_EVENTS = {
   focus_block_interrupted: "focus_block_interrupted",
   focus_block_abandoned: "focus_block_abandoned",
 
+  // Onboarding v2
+  onboarding_started: "onboarding_started",
+  onboarding_detox_targets: "onboarding_detox_targets",
+  onboarding_time_lost: "onboarding_time_lost",
+  onboarding_life_impacts: "onboarding_life_impacts",
+  onboarding_prior_attempts: "onboarding_prior_attempts",
+  onboarding_why_set: "onboarding_why_set",
+  onboarding_name_set: "onboarding_name_set",
+  onboarding_challenge_set: "onboarding_challenge_set",
+  onboarding_commitment_signed: "onboarding_commitment_signed",
+
+  // Paywall v2
+  paywall_plan_selected: "paywall_plan_selected",
+  paywall_dismissed: "paywall_dismissed",
+  paywall_recovery_shown: "paywall_recovery_shown",
+  paywall_recovery_converted: "paywall_recovery_converted",
+  paywall_recovery_dismissed: "paywall_recovery_dismissed",
+
   // Premium / Paywall
   paywall_shown: "paywall_shown",
   paywall_closed: "paywall_closed",
@@ -100,6 +118,20 @@ export type AnalyticsPayloadMap = {
   };
   focus_block_interrupted: { presetId: string; interruptionNumber: number };
   focus_block_abandoned: { presetId: string; elapsedMinutes: number };
+  onboarding_started: { version: number };
+  onboarding_detox_targets: { targets: string[]; count: number };
+  onboarding_time_lost: { hours: string };
+  onboarding_life_impacts: { impacts: string[]; count: number };
+  onboarding_prior_attempts: { answer: string };
+  onboarding_why_set: { source: "preset" | "custom" };
+  onboarding_name_set: { provided: boolean };
+  onboarding_challenge_set: { days: number };
+  onboarding_commitment_signed: { days: number; hasName: boolean };
+  paywall_plan_selected: { plan: "weekly" | "monthly" | "yearly" };
+  paywall_dismissed: { trigger: string };
+  paywall_recovery_shown: Record<string, never>;
+  paywall_recovery_converted: { plan: string };
+  paywall_recovery_dismissed: Record<string, never>;
   paywall_shown: { trigger: string };
   paywall_closed: { action: "dismissed" | "continued_free" };
   trial_started: Record<string, never>;
