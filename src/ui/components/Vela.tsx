@@ -1,137 +1,48 @@
 /**
  * Vela — the meditative flame mascot.
- * Placeholder: rounded droplet silhouette with breathing pulse.
- * States: idle, lit, steady, dim (from VelaState type).
+ * Renders Lottie animations with state-based transitions.
+ * States: idle, bounce-in, attentive, react-dim, lit, celebrate, steady, dim, patient.
+ * Milestone variants: 30-day and 90-day streak override base state appearance.
  */
-import { useEffect } from "react";
-import { View, StyleSheet } from "react-native";
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withRepeat,
-  withTiming,
-  Easing,
-} from "react-native-reanimated";
+import { useCallback, useRef } from "react";
+import { View } from "react-native";
+import LottieView from "lottie-react-native";
+import { getVelaAnimation, isLoopingState } from "./velaAssets";
 import type { VelaState } from "../../types";
-import { colors } from "../../core/constants/colors";
 
 type VelaProps = {
   state?: VelaState;
+  milestone?: number;
   size?: number;
+  onAnimationFinish?: () => void;
 };
 
-const STATE_CONFIG: Record<VelaState, { opacity: number; scale: number }> = {
-  idle: { opacity: 0.6, scale: 1 },
-  lit: { opacity: 1, scale: 1.05 },
-  steady: { opacity: 0.9, scale: 1.02 },
-  dim: { opacity: 0.4, scale: 0.95 },
-};
+export default function Vela({
+  state = "idle",
+  milestone = 0,
+  size = 120,
+  onAnimationFinish,
+}: VelaProps) {
+  const lottieRef = useRef<LottieView>(null);
 
-const BREATHING_DURATION_MS = 4000; // half cycle (4s in, 4s out = 8s total)
-
-export default function Vela({ state = "idle", size = 120 }: VelaProps) {
-  const config = STATE_CONFIG[state];
-  const breathe = useSharedValue(0);
-
-  useEffect(() => {
-    breathe.value = withRepeat(
-      withTiming(1, {
-        duration: BREATHING_DURATION_MS,
-        easing: Easing.inOut(Easing.sin),
-      }),
-      -1, // infinite
-      true, // reverse
-    );
-  }, [breathe]);
-
-  const animatedStyle = useAnimatedStyle(() => {
-    const scaleRange = 0.03; // subtle breathing amplitude
-    const opacityRange = 0.1;
-    return {
-      opacity: config.opacity - opacityRange / 2 + breathe.value * opacityRange,
-      transform: [
-        { scale: config.scale - scaleRange / 2 + breathe.value * scaleRange },
-      ],
-    };
-  });
-
-  const flameSize = size;
-  const eyeSize = size * 0.08;
-  const eyeSpacing = size * 0.18;
-  const eyeTop = size * 0.45;
+  const handleAnimationFinish = useCallback(() => {
+    onAnimationFinish?.();
+  }, [onAnimationFinish]);
 
   return (
-    <Animated.View
-      style={[
-        styles.container,
-        { width: flameSize, height: flameSize * 1.3 },
-        animatedStyle,
-      ]}
+    <View
+      style={{ alignItems: "center", justifyContent: "center" }}
       accessibilityLabel="Vela, your meditation flame"
       accessibilityRole="image"
     >
-      {/* Flame body — droplet silhouette */}
-      <View
-        style={[
-          styles.flame,
-          {
-            width: flameSize,
-            height: flameSize * 1.3,
-            borderRadius: flameSize * 0.5,
-            borderTopLeftRadius: flameSize * 0.45,
-            borderTopRightRadius: flameSize * 0.45,
-            backgroundColor:
-              state === "lit" || state === "steady"
-                ? colors.amber
-                : state === "dim"
-                  ? colors.muted
-                  : colors.amber,
-          },
-        ]}
+      <LottieView
+        ref={lottieRef}
+        source={getVelaAnimation(state, milestone)}
+        autoPlay
+        loop={isLoopingState(state)}
+        onAnimationFinish={handleAnimationFinish}
+        style={{ width: size, height: size * 1.5 }}
       />
-      {/* Eyes */}
-      <View style={[styles.eyeContainer, { top: eyeTop }]}>
-        <View
-          style={[
-            styles.eye,
-            {
-              width: eyeSize,
-              height: eyeSize,
-              borderRadius: eyeSize / 2,
-              marginRight: eyeSpacing,
-            },
-          ]}
-        />
-        <View
-          style={[
-            styles.eye,
-            {
-              width: eyeSize,
-              height: eyeSize,
-              borderRadius: eyeSize / 2,
-            },
-          ]}
-        />
-      </View>
-    </Animated.View>
+    </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  flame: {
-    position: "absolute",
-  },
-  eyeContainer: {
-    position: "absolute",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  eye: {
-    backgroundColor: colors.text,
-  },
-});

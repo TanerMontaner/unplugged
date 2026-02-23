@@ -77,6 +77,10 @@ describe("domain types compile correctly", () => {
       whySet: false,
       firstPledgeTaken: false,
       reminderTimeSet: false,
+      detoxTargetsSet: false,
+      commitmentMade: false,
+      paywallSeen: false,
+      paywallResult: null,
     };
     expect(progress.completed).toBe(false);
   });
