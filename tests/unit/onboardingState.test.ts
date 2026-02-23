@@ -350,3 +350,37 @@ describe("onboarding v2 step order", () => {
     expect(STEP_ORDER_V2).toHaveLength(15);
   });
 });
+
+describe("v1 to v2 migration", () => {
+  it("preserves completed status for v1 users", async () => {
+    // Simulate v1 completed state (missing new fields)
+    mockStore["@unplugged/onboarding_state"] = JSON.stringify({
+      currentStep: "complete",
+      completed: true,
+      whySet: true,
+      firstPledgeTaken: true,
+      reminderTimeSet: true,
+    });
+
+    const progress = await getOnboardingProgress();
+    expect(progress.completed).toBe(true);
+    expect(progress.detoxTargetsSet).toBe(false);
+    expect(progress.paywallSeen).toBe(false);
+    expect(progress.paywallResult).toBeNull();
+  });
+
+  it("resets in-progress v1 users to welcome", async () => {
+    // Simulate v1 user on "name" step
+    mockStore["@unplugged/onboarding_state"] = JSON.stringify({
+      currentStep: "name",
+      completed: false,
+      whySet: true,
+      firstPledgeTaken: false,
+      reminderTimeSet: false,
+    });
+
+    const progress = await getOnboardingProgress();
+    expect(progress.currentStep).toBe("welcome");
+    expect(progress.whySet).toBe(false);
+  });
+});

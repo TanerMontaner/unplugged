@@ -21,10 +21,36 @@ const DEFAULT_PROGRESS: OnboardingProgress = {
 
 /** Load current onboarding progress from storage. Returns default if none. */
 export async function getOnboardingProgress(): Promise<OnboardingProgress> {
-  return getItem<OnboardingProgress>(
+  const raw = await getItem<Record<string, unknown>>(
     STORAGE_KEYS.ONBOARDING_STATE,
-    DEFAULT_PROGRESS,
+    DEFAULT_PROGRESS as unknown as Record<string, unknown>,
   );
+
+  // V1→V2 migration: detect v1 state (missing new fields)
+  if (raw && !("detoxTargetsSet" in raw)) {
+    const v1 = raw as { completed?: boolean; currentStep?: string; whySet?: boolean; firstPledgeTaken?: boolean; reminderTimeSet?: boolean };
+    if (v1.completed) {
+      // Completed v1 users: preserve completion, add defaults for new fields
+      const migrated: OnboardingProgress = {
+        currentStep: "complete",
+        completed: true,
+        whySet: v1.whySet ?? true,
+        firstPledgeTaken: v1.firstPledgeTaken ?? true,
+        reminderTimeSet: v1.reminderTimeSet ?? false,
+        detoxTargetsSet: false,
+        commitmentMade: false,
+        paywallSeen: false,
+        paywallResult: null,
+      };
+      await saveOnboardingProgress(migrated);
+      return migrated;
+    }
+    // In-progress v1 users: restart with v2 onboarding
+    await saveOnboardingProgress(DEFAULT_PROGRESS);
+    return DEFAULT_PROGRESS;
+  }
+
+  return raw as unknown as OnboardingProgress;
 }
 
 /** Save full onboarding progress to storage. */
