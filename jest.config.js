@@ -7,6 +7,7 @@ module.exports = {
     "^@/(.*)$": "<rootDir>/src/$1",
     "^expo-sharing$": "<rootDir>/tests/__mocks__/expo-sharing.ts",
     "^expo-haptics$": "<rootDir>/tests/__mocks__/expo-haptics.ts",
+    "^lottie-react-native$": "<rootDir>/tests/__mocks__/lottie-react-native.ts",
   },
   testMatch: ["**/*.test.ts"],
 };
