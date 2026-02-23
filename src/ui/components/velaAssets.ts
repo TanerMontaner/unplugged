@@ -4,7 +4,6 @@
  */
 import type { VelaState } from "../../types";
 
-/* eslint-disable @typescript-eslint/no-require-imports */
 export const VELA_ANIMATIONS = {
   idle: require("../../../assets/vela/lottie/vela-idle.json"),
   "bounce-in": require("../../../assets/vela/lottie/vela-bounce-in.json"),
@@ -18,7 +17,6 @@ export const VELA_ANIMATIONS = {
   milestone30: require("../../../assets/vela/lottie/vela-milestone-30.json"),
   milestone90: require("../../../assets/vela/lottie/vela-milestone-90.json"),
 } as const;
-/* eslint-enable @typescript-eslint/no-require-imports */
 
 const LOOPING_STATES: Set<VelaState> = new Set([
   "idle",

@@ -3,7 +3,7 @@
  * Multi-select: how does screen time affect you?
  */
 import { useState } from "react";
-import { View, Text, ScrollView, StyleSheet } from "react-native";
+import { Text, ScrollView, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import Screen from "../../src/ui/components/Screen";
 import SurveyCard from "../../src/ui/components/SurveyCard";
