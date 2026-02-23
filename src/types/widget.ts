@@ -4,7 +4,16 @@
  * No runtime logic — types only.
  */
 
-export type VelaState = "idle" | "lit" | "steady" | "dim";
+export type VelaState =
+  | "idle"
+  | "bounce-in"
+  | "attentive"
+  | "react-dim"
+  | "lit"
+  | "celebrate"
+  | "steady"
+  | "dim"
+  | "patient";
 
 export type WidgetPayloadV1 = {
   version: 1;
