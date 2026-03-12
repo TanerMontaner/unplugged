@@ -5,6 +5,7 @@
  * No screen logic, no storage mutations, no business logic.
  * Wired into app root layout via registerNotificationHandler().
  */
+import { Platform } from "react-native";
 import * as Notifications from "expo-notifications";
 import { router } from "expo-router";
 import { routeForNotificationType } from "../navigation/routes";
@@ -60,6 +61,11 @@ let responseSubscription: Notifications.Subscription | null = null;
  * Returns a cleanup function for unmount.
  */
 export function registerNotificationHandler(): () => void {
+  // Notifications API is not available on web
+  if (Platform.OS === "web") {
+    return () => {};
+  }
+
   // Avoid duplicate registrations
   if (responseSubscription) {
     responseSubscription.remove();

@@ -5,6 +5,8 @@
 > **Status:** Approved for asset generation
 > **Tool:** ChatGPT / DALL-E (primary)
 > **Style:** Soft glow / luminous
+> **Format:** PNG-first (all assets ship as PNG; vector mark deferred to post-v1)
+> **Asset management:** Figma ("Unplugged — Vela Asset System")
 > **Source of truth:** `docs/plans/2026-02-21-unplugged-app-design.md` §3
 
 ---
@@ -19,7 +21,8 @@
 6. [Size & Usage Map](#6-size--usage-map)
 7. [ChatGPT Generation Workflow](#7-chatgpt-generation-workflow)
 8. [Style Guide](#8-style-guide)
-9. [Production Pipeline](#9-production-pipeline)
+9. [Production Pipeline (PNG-First)](#9-production-pipeline-png-first)
+10. [Figma Asset System](#10-figma-asset-system)
 
 ---
 
@@ -260,24 +263,59 @@ This is the ONE time Vela gets a special celebration. After the celebration scre
 
 ## 5. Asset Deliverables
 
+### Format Decision: PNG-First
+
+> **Decided 2026-02-22:** Ship all assets as PNG. No SVG trace step.
+>
+> **Why:** Vela's glow-heavy, luminous art style depends on soft radial gradients and light
+> falloff that vector tracing would flatten. PNG preserves the premium feel, performs better
+> than complex multi-stop SVGs, and matches the ChatGPT/DALL-E output pipeline directly.
+>
+> **Future:** Create ONE simplified vector Vela mark later (in Figma or via AI + cleanup)
+> for branding, scalable logo usage, and design system consistency. This mark should be
+> generated as a separate, intentionally simplified flat-fill version — not traced from the
+> glow artwork.
+
+### Resolution Strategy
+
+DALL-E outputs at 1024×1024 or 1024×1792. These source sizes already provide **@2x–@3x
+coverage** for every in-app display size:
+
+| Where Vela Appears | Display Size (pt) | Physical Pixels (@3x) | 1024px Source Covers |
+|---------------------|--------------------|-----------------------|----------------------|
+| Home (~30% width) | ~118pt | 354px | ~3x |
+| Onboarding (~40%) | ~157pt | 471px | ~2x |
+| Widget Small | ~170pt | 510px | ~2x |
+| Widget Medium (Vela) | ~100pt | 300px | ~3x |
+| App Icon | 1024px master | Apple standard | Exact match |
+
+**Bottom line:** Ship the DALL-E outputs as-is. The 1024px sources are already sufficient
+for Retina displays at every in-app usage size. iOS downscales gracefully, and soft glow
+art downscales beautifully.
+
+**Upscaling (only if needed):** For the marketing hero or if you want extra headroom,
+use [Upscayl](https://upscayl.org/) (free, open source, drag-and-drop 2x/4x upscale).
+Glow-based art upscales perfectly because smooth gradients are exactly what AI upscalers
+handle best. Alternatives: Magnific AI (paid, web), or simply re-prompt in ChatGPT.
+
 ### Checklist
 
-| # | Asset | Format | Size | Priority | Used In |
-|---|-------|--------|------|----------|---------|
-| 1 | **Hero Idle** (canonical Vela) | PNG → SVG trace | 1024×1536 | P0 | Everywhere |
-| 2 | **Pledge State** | PNG → SVG trace | 1024×1536 | P0 | Home screen |
-| 3 | **Complete State** | PNG → SVG trace | 1024×1536 | P0 | Home screen, check-in |
-| 4 | **Miss State** | PNG → SVG trace | 1024×1536 | P0 | Home screen |
-| 5 | **At-Risk State** | PNG → SVG trace | 1024×1536 | P1 | Home screen (future) |
-| 6 | **Day 30 — Lantern Cradle** | PNG → SVG trace | 1024×1536 | P1 | Home screen |
-| 7 | **Day 90 — Aura Detail** | PNG → SVG trace | 1024×1536 | P1 | Home screen |
-| 8 | **Day 365 — Celebration** | PNG | 1290×2796 (full screen) | P2 | Celebration overlay |
-| 9 | **App Icon** | PNG | 1024×1024 | P0 | App Store, home screen |
-| 10 | **Widget Small** | PNG | 512×512 | P1 | WidgetKit small |
-| 11 | **Widget Medium** | PNG | 1024×512 | P1 | WidgetKit medium |
-| 12 | **Widget Locked** | PNG | 512×512 | P1 | Free user widget |
-| 13 | **Onboarding Welcome** | PNG | 1024×1024 | P0 | Onboarding screen 1 |
-| 14 | **Marketing Hero** | PNG | 2048×2048 | P2 | Landing page, App Store |
+| # | Asset | Format | Source Size | Notes | Priority | Used In |
+|---|-------|--------|-------------|-------|----------|---------|
+| 1 | **Hero Idle** (canonical Vela) | PNG | 1024×1536 | DALL-E portrait — already @2x+ for in-app | P0 | Everywhere |
+| 2 | **Pledge State** | PNG | 1024×1536 | Same | P0 | Home screen |
+| 3 | **Complete State** | PNG | 1024×1536 | Same | P0 | Home screen, check-in |
+| 4 | **Miss State** | PNG | 1024×1536 | Same | P0 | Home screen |
+| 5 | **At-Risk State** | PNG | 1024×1536 | Same | P1 | Home screen (future) |
+| 6 | **Day 30 — Lantern Cradle** | PNG | 1024×1536 | Same | P1 | Home screen |
+| 7 | **Day 90 — Aura Detail** | PNG | 1024×1536 | Same | P1 | Home screen |
+| 8 | **Day 365 — Celebration** | PNG | 1024×1792 | Upscale to ~1290×2796 if needed (Upscayl) | P2 | Celebration overlay |
+| 9 | **App Icon** | PNG | 1024×1024 | Apple standard — ship as-is | P0 | App Store, home screen |
+| 10 | **Widget Small** | PNG | 1024×1024 | DALL-E square — already @2x of 512 | P1 | WidgetKit small |
+| 11 | **Widget Medium** | PNG | 1024×512 | Compose in Figma at this size | P1 | WidgetKit medium |
+| 12 | **Widget Locked** | PNG | 1024×1024 | Same as small widget | P1 | Free user widget |
+| 13 | **Onboarding Welcome** | PNG | 1024×1024 | DALL-E square — sufficient | P0 | Onboarding screen 1 |
+| 14 | **Marketing Hero** | PNG | 2048×2048 | Upscale from 1024 via Upscayl if needed | P2 | Landing page, App Store |
 
 ### Priority Definitions
 
@@ -666,56 +704,60 @@ NO text in the image itself — just the visual composition.
 
 ---
 
-## 9. Production Pipeline
+## 9. Production Pipeline (PNG-First)
 
 ### From AI Output to Code-Ready Asset
 
 ```
 Phase 1: GENERATE (ChatGPT/DALL-E)
     │
-    ├── Generate concepts using Phase 1-6 prompts
+    ├── Generate concepts using Phase 1-6 prompts (§7)
     ├── Pick favorites (save all PNGs, name clearly)
-    └── Get the canonical idle Vela locked first
+    ├── Get the canonical idle Vela locked first
+    └── Generate at highest available resolution
          │
-Phase 2: CLEAN (Manual — 30-60 min per asset)
+Phase 2: ORGANIZE (Figma — see §10)
     │
-    ├── Option A: Vectorize manually
-    │   ├── Import PNG into Figma, Adobe Illustrator, or Vectornator
-    │   ├── Trace the silhouette to clean vector paths
-    │   ├── Rebuild the gradient fills with exact hex values from §2
-    │   ├── Export as SVG
-    │   └── Verify: renders correctly at 40pt, 120pt, 300pt
-    │
-    ├── Option B: Use AI vectorization
-    │   ├── vectorizer.ai or similar service
-    │   ├── Clean up output paths (remove noise)
-    │   ├── Replace colors with exact hex values
-    │   └── Verify scaling
-    │
-    └── Option C: Use as PNG (acceptable for v1)
-        ├── Export at 3x resolution (3072×4608 for body assets)
-        ├── Ensure transparent background
-        └── Compress with TinyPNG or similar
+    ├── Drop all source PNGs into Figma (00_Source page)
+    ├── Build foundation styles (01_Foundation)
+    ├── Set up Vela components with state variants (02_Vela_States)
+    ├── Compose widgets, icon, and hero in their pages
+    └── Place final export-ready frames on 99_Exports
          │
-Phase 3: IMPLEMENT
+Phase 3: COMPRESS (Critical for PNG shipping)
     │
-    ├── Drop assets into: assets/vela/
-    │   ├── vela-idle.svg (or .png)
-    │   ├── vela-pledge.svg
-    │   ├── vela-complete.svg
-    │   ├── vela-miss.svg
-    │   ├── vela-at-risk.svg
-    │   ├── vela-milestone-30.svg
-    │   ├── vela-milestone-90.svg
-    │   ├── vela-365-celebration.png (full-screen, PNG only)
+    ├── Run all exports through TinyPNG or pngquant
+    │   (lossy mode — visually lossless for glow-based art)
+    ├── Target file sizes:
+    │   ├── Widget PNGs: < 300KB each
+    │   ├── State PNGs: < 500KB each
+    │   ├── Hero PNG: < 1MB
+    │   └── App icon: < 200KB
+    ├── Verify: no banding in gradients after compression
+    └── Verify: glow edges still look smooth (no dithering artifacts)
+         │
+Phase 4: IMPLEMENT
+    │
+    ├── Drop compressed assets into: assets/vela/
+    │   ├── vela-idle.png
+    │   ├── vela-pledge.png
+    │   ├── vela-complete.png
+    │   ├── vela-miss.png
+    │   ├── vela-at-risk.png
+    │   ├── vela-milestone-30.png
+    │   ├── vela-milestone-90.png
+    │   ├── vela-365-celebration.png
     │   ├── vela-icon-1024.png
     │   ├── vela-widget-small.png
     │   ├── vela-widget-medium.png
     │   ├── vela-widget-locked.png
     │   └── vela-marketing-hero.png
     │
-    ├── For SVG: use react-native-svg in Vela.tsx component
-    ├── For PNG: use Expo Image with appropriate caching
+    ├── Use Expo Image with appropriate caching
+    │   (single resolution per asset — 1024px sources are already
+    │   @2x+ for all in-app display sizes)
+    ├── Xcode Asset Catalog: drop the one PNG per asset slot
+    │   (no need for separate @1x/@2x/@3x files)
     └── State transitions: handled by react-native-reanimated
         (animate between states by interpolating brightness,
         scale, and opacity — not by swapping images)
@@ -724,13 +766,19 @@ Phase 3: IMPLEMENT
 ### Naming Convention
 
 ```
-vela-{state}.{format}
-vela-{state}@2x.{format}    (if providing multiple resolutions)
-vela-{state}@3x.{format}
+Source files (Figma exports — human-readable):
+  Vela_Idle_Canon_1024x1536.png
+  Vela_Pledge_1024x1536.png
+  Widget_Small_7days_1024.png
+  Widget_Medium_7dayStreak_1024x512.png
+  Hero_Landing_NoText_2048.png
 
-States: idle, pledge, complete, miss, at-risk
-Milestones: milestone-30, milestone-90, 365-celebration
-Special: icon-1024, widget-small, widget-medium, widget-locked, marketing-hero
+Code-ready files (in assets/vela/ — one file per asset):
+  vela-{state}.png
+
+  States: idle, pledge, complete, miss, at-risk
+  Milestones: milestone-30, milestone-90, 365-celebration
+  Special: icon-1024, widget-small, widget-medium, widget-locked, marketing-hero
 ```
 
 ### Quality Checklist
@@ -743,8 +791,267 @@ Before considering an asset "done":
 - [ ] Colors match the hex values in §2 (check with eyedropper)
 - [ ] No visible DALL-E artifacts (weird textures, extra elements, text)
 - [ ] Transparent background (no opaque rectangle behind the flame)
-- [ ] File size is reasonable (SVG < 50KB, PNG < 500KB per asset)
+- [ ] File size is within targets (widgets < 300KB, states < 500KB, hero < 1MB)
 - [ ] Named correctly per naming convention
+- [ ] No gradient banding after compression (check in smooth glow areas)
+- [ ] Glow edges still smooth after compression (no dithering artifacts)
+- [ ] Icon tested at QA preview sizes: 29pt, 60pt, 120pt, 180pt
+
+---
+
+## 10. Figma Asset System
+
+### Overview
+
+All Vela assets are managed in a single Figma file: **Unplugged — Vela Asset System**.
+This is the source of truth for compositions, exports, and visual consistency. The file
+uses PNG source images (generated via ChatGPT/DALL-E) organized into a clean page structure.
+
+### File Structure
+
+```
+Unplugged — Vela Asset System
+│
+├── 00_Source
+│   All raw generated images (Idle, Pledge, Miss, At-Risk, Day 30,
+│   Day 90, Day 365, icon, widgets, hero). Drop everything here.
+│   This is your archive — never delete source images.
+│
+├── 01_Foundation
+│   Colors, text styles, glow styles, spacing guide.
+│   Build once, reference everywhere.
+│
+├── 02_Vela_States
+│   Canonical idle, Pledge, Miss, At-Risk, Day 30/90 versions.
+│   Each state is a Figma component variant.
+│
+├── 03_Widgets
+│   Small widget (1024×1024)
+│   Medium widget (1024×512)
+│   Locked widget (1024×1024)
+│
+├── 04_Icon
+│   App icon (1024×1024)
+│   QA preview frames (180, 120, 60, 29)
+│
+├── 05_Marketing
+│   Hero image (2048×2048 — upscale from 1024 if needed)
+│   Alternate crops
+│
+└── 99_Exports
+    Final export-ready frames ONLY.
+    No references, no drafts, no notes.
+    When you export, nothing wrong can leave this page.
+```
+
+### 10.1 Foundation (01_Foundation)
+
+#### Color Styles
+
+Create Figma color styles (or variables) for the core palette:
+
+| Name | Hex | Usage |
+|------|-----|-------|
+| Ink / Background | `#0f0f0f` | All dark backgrounds |
+| Vela Amber | `#e8a838` | Flame core, glow, accents |
+| Pledge Amber | `#f0b840` | Brighter pledge state |
+| Miss Ember | `#c08030` | Dimmed miss state |
+| Eyes / Off-white | `#f5f2ed` | Eyes, primary text |
+| Aura Accent | `#5bb5a2` | Progress bar, Day 90 aura |
+| Muted Text | `#6b7280` | Secondary/meta text |
+
+#### Text Styles
+
+| Name | Weight | Color | Usage |
+|------|--------|-------|-------|
+| Widget Title | Semibold | Off-white | Widget headers |
+| Widget Body | Regular | Off-white | Widget body text |
+| Widget Meta | Regular | Muted gray | Secondary info, labels |
+| Widget Number | Bold, large | Off-white | Streak count display |
+
+### 10.2 Vela Components (02_Vela_States)
+
+#### Building the Component (Beginner-Friendly)
+
+Since the art is AI-generated, don't try to draw Vela from scratch in Figma.
+
+1. Drag the canonical Idle PNG into `02_Vela_States`
+2. Place inside a frame with dark background (`#0f0f0f`)
+3. Scale and crop to the preferred canonical composition
+4. Select the full setup → **Create Component** → name it: `Vela / Idle / Canon`
+
+#### Variant Structure
+
+Use Figma component properties (not separate top-level components):
+
+```
+Vela / Canon
+  ├── State = Idle (default)
+  ├── State = Pledge
+  ├── State = Miss
+  ├── State = At-Risk
+  ├── Milestone = None | Day30 | Day90
+```
+
+Duplicate the base component for each variant. Swap the inner PNG image for
+each state. This way, widgets and icon compositions reference ONE Vela component
+and swap states via the properties panel.
+
+#### Glow Tweaks in Figma (Without Re-Generating AI)
+
+For subtle adjustments, add Figma layer effects:
+
+- Soft ellipse behind Vela
+- Fill: amber (`#e8a838`) or blue-green (`#5bb5a2` for Day 90)
+- Add **Layer Blur** (not background blur)
+- Lower opacity (8–30%)
+
+Useful for:
+- At-Risk pulse feel
+- Day 90 outer aura tint
+- Hero image ambient warmth
+
+### 10.3 Widget Compositions (03_Widgets)
+
+#### A) Small Widget — Vela Vision
+
+| Property | Value |
+|----------|-------|
+| Frame | 1024 × 1024 |
+| Name | `Widget / Small / VelaVision` |
+
+**Structure:**
+```
+┌─────────────────┐
+│                 │
+│    [ Vela ]     │  ← ~50% height
+│                 │
+│ ─ ─ ─ ─ ─ ─ ─ │  ← 1-2px amber divider, low opacity
+│                 │
+│      7          │  ← Large off-white number
+│     days        │  ← Small muted text
+│                 │
+└─────────────────┘
+```
+
+Build with Auto Layout: top sub-frame (fixed height) + divider line + bottom sub-frame (centered text).
+
+**Export:** PNG 1024×1024
+
+#### B) Medium Widget — Streak + Why
+
+| Property | Value |
+|----------|-------|
+| Frame | 1024 × 512 |
+| Name | `Widget / Medium / Streak+Why` |
+
+**Structure:**
+```
+┌──────────┬──────────────────────────┐
+│          │ 7-day streak             │
+│  [Vela]  │ Be present with my family│
+│  ~30%    │ Next: 14 days  ████░░░░  │
+│          │                 ~70%     │
+└──────────┴──────────────────────────┘
+```
+
+**Progress bar component** (build as its own reusable component):
+- Track: dark muted fill
+- Fill: blue-green `#5bb5a2`
+- Marker dots/ticks (optional)
+- Progress property: 0–100% (auto-sizing fill layer)
+- Do NOT place marker exactly on target unless reached
+
+**Export:** PNG 1024×512
+
+#### C) Locked Widget — Free User
+
+| Property | Value |
+|----------|-------|
+| Frame | 1024 × 1024 |
+| Name | `Widget / Small / Locked` |
+
+**Structure:**
+- Dark background
+- Very faint Vela silhouette/glow (15-20% opacity)
+- Centered text: "Unlock Vela Vision Widgets" (off-white, small)
+- Below: "in Unplugged" (muted gray)
+- Keep subtle — aspirational, not salesy
+
+**Export:** PNG 1024×1024
+
+### 10.4 App Icon (04_Icon)
+
+| Property | Value |
+|----------|-------|
+| Frame | 1024 × 1024 |
+| Background | `#0f0f0f` or very subtle dark gradient |
+
+**Build notes:**
+- Vela centered, fills ~70% of frame
+- No text
+- Eyes slightly clearer/bigger for small-size readability
+- Reduce or remove ambient halo for icon clarity
+- No glow halo overflow past the icon boundary
+
+**QA previews** (duplicate frame or export presets):
+- 180×180, 120×120, 60×60, 29×29
+- Check eye visibility and silhouette clarity at each size
+
+**Export:** PNG @1x (1024×1024) — this is the master icon (Apple standard)
+
+### 10.5 Marketing Hero (05_Marketing)
+
+| Property | Value |
+|----------|-------|
+| Frame | 2048 × 2048 |
+| Name | `Hero / Landing / Vela` |
+
+**Build notes:**
+- Vela large, centered-left
+- Warm ambient glow fills left/center area
+- Right side intentionally emptier (for text overlay in web/marketing)
+- No text in the image itself
+- Dark-to-warm gradient background
+
+**Export:**
+- PNG @1x (2048×2048) — master quality archive
+- JPG (web) — smaller file for landing page use (if needed)
+
+### 10.6 Export Page (99_Exports)
+
+The `99_Exports` page contains **only** clean, final export-ready frames.
+
+Rules:
+- No references, no drafts, no notes on this page
+- Every frame is named with the export naming convention
+- When you export, nothing wrong can leave this page
+
+### 10.7 Vector Vela Mark (Future)
+
+> **Status:** Do later. Not needed for v1.
+
+When ready:
+1. Generate a **separate, intentionally simplified** Vela in ChatGPT — flat amber fill, no gradient, clear silhouette
+2. Import into Figma
+3. Use **Figma Vectorize** (Figma AI, available on paid plans) to convert to editable vector paths
+4. Clean up paths manually
+5. Use for: brand mark, scalable logo, future motion/design system
+
+**Do NOT** vectorize the full glow-heavy artwork — it produces messy results around soft edges. The vector mark is a separate, minimal version of Vela designed for scaling.
+
+### 10.8 Figma Skills You'll Actually Use
+
+You don't need to learn all of Figma. For this project, focus on:
+
+| Feature | What You Use It For |
+|---------|---------------------|
+| Frames | Your canvases (widget, icon, hero sizes) |
+| Auto Layout | Widget text stacks (vertical alignment, spacing) |
+| Effects | Blur/glow tweaks on Vela |
+| Components + Variants | Reuse Vela across compositions, swap states |
+| Export panel | PNG/JPG export |
+| Copy as PNG | Quick transfers to other tools |
 
 ---
 
@@ -763,8 +1070,13 @@ Before considering an asset "done":
 │  Rule:    "A flame that happens to feel alive"             │
 │  Motion:  95% calm, 5% delight                             │
 │                                                            │
+│  Format:  PNG-first (preserves glow-based premium look)    │
+│  System:  Figma — "Unplugged — Vela Asset System"          │
+│  Vector:  Deferred — one simplified mark post-v1           │
+│                                                            │
 │  States:  idle → pledge → complete/miss → milestone        │
 │  Changes: brightness, scale, glow — NOT form               │
+│  Res:     1024px DALL-E sources are already @2x+ in-app    │
 │                                                            │
 │  P0 assets needed before: Task 14 (C1.2)                   │
 │  All assets needed before: Task 52 (N1.1)                  │

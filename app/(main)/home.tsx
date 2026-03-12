@@ -41,6 +41,7 @@ type HomeViewModel = {
   greeting: string;
   velaState: VelaState;
   streakCount: number;
+  milestone: number;
   todayStatus: DailyStatus;
   pledgeText: string | null;
   whyText: string | null;
@@ -62,6 +63,12 @@ function getGreeting(firstName?: string): string {
     timeGreeting = "Good evening";
   }
   return firstName ? `${timeGreeting}, ${firstName}` : timeGreeting;
+}
+
+function getVisualMilestone(streakCount: number): number {
+  if (streakCount >= 90) return 90;
+  if (streakCount >= 30) return 30;
+  return 0;
 }
 
 function getVelaStateFromStatus(status: DailyStatus): VelaState {
@@ -166,6 +173,7 @@ export default function HomeScreen() {
       greeting: getGreeting(profile?.firstName),
       velaState: getVelaStateFromStatus(streak.todayStatus),
       streakCount: streak.streakCount,
+      milestone: getVisualMilestone(streak.streakCount),
       todayStatus: streak.todayStatus,
       pledgeText: null, // TODO: load from daily record
       whyText: profile?.whyPrimary ?? null,
@@ -228,7 +236,7 @@ export default function HomeScreen() {
         <Text style={styles.greeting}>{viewModel.greeting}</Text>
 
         <View style={styles.velaSection}>
-          <Vela state={viewModel.velaState} size={140} />
+          <Vela state={viewModel.velaState} milestone={viewModel.milestone} size={140} />
           <View style={styles.streakRow}>
             <StreakRing count={viewModel.streakCount} size={72} />
           </View>
