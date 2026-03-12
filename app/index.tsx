@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { View, ActivityIndicator, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
-import { getOnboardingProgress } from "../src/features/onboarding/state";
+import { getOnboardingProgress, resetOnboardingState } from "../src/features/onboarding/state"; // TODO: remove resetOnboardingState after testing
 import { isOnboardingComplete } from "../src/features/onboarding/selectors";
 import { colors } from "../src/core/constants/colors";
 
@@ -14,6 +14,7 @@ export default function IndexScreen() {
 
   useEffect(() => {
     (async () => {
+      await resetOnboardingState(); // TODO: remove after testing
       const progress = await getOnboardingProgress();
       if (isOnboardingComplete(progress)) {
         router.replace("/(main)/home");

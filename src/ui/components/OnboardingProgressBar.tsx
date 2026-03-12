@@ -1,5 +1,7 @@
+import { useEffect } from "react";
 import { View, StyleSheet } from "react-native";
 import Animated, {
+  useSharedValue,
   useAnimatedStyle,
   withTiming,
   Easing,
@@ -15,16 +17,21 @@ type Props = {
 
 export default function OnboardingProgressBar({ currentStep }: Props) {
   const percent = getOnboardingProgressPercent(currentStep);
+  const width = useSharedValue(percent * 100);
+
+  useEffect(() => {
+    width.value = withTiming(percent * 100, {
+      duration: 300,
+      easing: Easing.out(Easing.ease),
+    });
+  }, [percent, width]);
+
+  const animatedWidth = useAnimatedStyle(() => ({
+    width: `${width.value}%`,
+  }));
 
   // Hide on paywall
   if (percent === 0) return null;
-
-  const animatedWidth = useAnimatedStyle(() => ({
-    width: `${withTiming(percent * 100, {
-      duration: 300,
-      easing: Easing.out(Easing.ease),
-    })}%`,
-  }));
 
   return (
     <View
